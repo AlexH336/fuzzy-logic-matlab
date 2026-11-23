@@ -1,0 +1,7 @@
+*.asv
+slprj/
+*.slxc
+.venv/
+**/out/
+.DS_Store
+.superpowers/
