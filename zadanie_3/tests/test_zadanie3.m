@@ -52,3 +52,22 @@ function test_bad_arg(t)
     verifyError(t, @() buildController(4, "trimf"), 'zadanie3:badArg');
     verifyError(t, @() buildController(3, "pimf"), 'zadanie3:badArg');
 end
+
+function test_first_order_no_overshoot(t)
+    tt = (0:0.01:100)'; y = 1 - exp(-tt/10);
+    m = stepMetrics(tt, y, 1);
+    verifyEqual(t, m.overshootPct, 0);
+    verifyEqual(t, m.settlingTime, -10*log(0.02), AbsTol=0.02);
+end
+
+function test_overshoot_value(t)
+    tt = (0:0.01:60)'; y = 1 - exp(-0.2*tt).*cos(tt);
+    m = stepMetrics(tt, y, 1);
+    verifyEqual(t, m.overshootPct, (max(y)-1)*100, AbsTol=1e-9);
+    verifyGreaterThan(t, m.overshootPct, 10);
+end
+
+function test_never_settles_nan(t)
+    tt = (0:0.1:10)'; y = 0.5*ones(size(tt));
+    verifyTrue(t, isnan(stepMetrics(tt, y, 1).settlingTime));
+end
