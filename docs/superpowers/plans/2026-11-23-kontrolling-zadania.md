@@ -31,6 +31,7 @@
 - **A2 — Markdown reports (Alex, 2026-12-01).** Reports are Markdown files with pictures, which Alex opens in Obsidian and exports to PDF. No `.docx`, no python-docx, no venv. Task 10 is rewritten accordingly.
 - **A3 — GUI screenshots live in `zadanie_N/gui/`** (tracked in git), not in `out/`, because `out/` is git-ignored and wiped by the clean rebuild.
 - **A4 — Report style follows the samples** (`Zadania_matlab/vzor_zadania_1.pdf` and the worked examples inside `zadanie_1.pdf` pp. 4–11 and `zadanie_2.pdf` pp. 3–10): a step-by-step walk-through where each step is one or two sentences followed by a screenshot or figure (FIS overview, MF editor per variable, rules, rule viewer, surface), an input-data table for Zadanie 2, and a short "Záver".
+- **A5 — Zadanie 1 uses product implication.** With `min` implication the baseline is not monotone: the output's edge MFs are half-triangles cut by the range, so their centroid moves with the clipping level (CP along M at ZB = 20: 19.6, 23.0, 19.6, …). `buildWasher` therefore sets `ImplicationMethod = "prod"` (AND `min`, OR `max`, aggregation `max`) for every variant. The report states this choice and why.
 
 ## Design decisions (not in the PDFs)
 
