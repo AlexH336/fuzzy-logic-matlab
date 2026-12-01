@@ -71,3 +71,41 @@ function test_never_settles_nan(t)
     tt = (0:0.1:10)'; y = 0.5*ones(size(tt));
     verifyTrue(t, isnan(stepMetrics(tt, y, 1).settlingTime));
 end
+
+function test_loop_tracks_setpoint(t)
+    g = struct('Ke',1,'Kde',20,'Ku',0.2);
+    o = runLoop(buildController(5, "trimf"), g);
+    m = stepMetrics(o.t, o.y, 1);
+    verifyLessThan(t, m.steadyStateError, 0.01);
+    verifyFalse(t, isnan(m.settlingTime));
+end
+
+function test_inputs_saturated(t)
+    g = struct('Ke',1,'Kde',20,'Ku',0.2);
+    o = runLoop(buildController(3, "trimf"), g);
+    verifyLessThanOrEqual(t, max(abs(o.eN)), 1 + 1e-9);
+    verifyLessThanOrEqual(t, max(abs(o.deN)), 1 + 1e-9);
+    verifyLessThan(t, max(abs(diff(o.u))), 0.05);   % no jump in u
+end
+
+function test_plant_open_loop_gain(t)
+    % zero controller gain: y stays at 0
+    o = runLoop(buildController(3, "trimf"), struct('Ke',1,'Kde',20,'Ku',0));
+    verifyEqual(t, max(abs(o.y)), 0, AbsTol=1e-9);
+end
+
+function test_all_controllers_meet_criteria(t)
+    g = struct('Ke',1,'Kde',20,'Ku',0.2);
+    for n = [3 5]
+        for s = ["trimf" "gaussmf"]
+            o = runLoop(buildController(n, s), g);
+            m = stepMetrics(o.t, o.y, 1);
+            msg = sprintf('%d %s', n, s);
+            verifyLessThan(t, m.steadyStateError, 0.01, msg);
+            verifyLessThan(t, m.overshootPct, 25, msg);
+            verifyLessThan(t, m.settlingTime, 150, msg);   % NaN fails
+            verifyEqual(t, numel(o.y), numel(o.t), msg);
+            verifyEqual(t, numel(o.deN), numel(o.t), msg);
+        end
+    end
+end
