@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Produce the three Kontrolling assignments (fuzzy models in MATLAB/Simulink) as runnable scripts, saved models, figures and one Slovak Word report per assignment.
+**Goal:** Produce the three Kontrolling assignments (fuzzy models in MATLAB/Simulink) as runnable scripts, saved models, figures and one Slovak Markdown report per assignment (exported to PDF from Obsidian by Alex).
 
-**Architecture:** Each assignment is a self-contained folder of small MATLAB functions plus one `run_zadanieN.m` driver that regenerates every model, figure and results table into `out/`. A Python script then assembles the Word reports from those outputs. Nothing is built by hand in a GUI, so every number in a report can be reproduced by re-running the driver.
+**Architecture:** Each assignment is a self-contained folder of small MATLAB functions plus one `run_zadanieN.m` driver that regenerates every model, figure and results table into `out/`. A Python script then assembles the Markdown reports from those outputs. Nothing is built by hand in a GUI, so every number in a report can be reproduced by re-running the driver.
 
-**Tech Stack:** MATLAB R2023a+ with Fuzzy Logic Toolbox and Simulink; MATLAB function-based unit tests; Python 3 with `python-docx` for reports.
+**Tech Stack:** MATLAB R2023a+ with Fuzzy Logic Toolbox and Simulink; MATLAB function-based unit tests; Python 3 (standard library) for reports.
 
 **Spec:** `Zadania_matlab/zadanie_1.pdf`, `zadanie_2.pdf`, `zadanie_3.pdf`, plus the "Design decisions" section below (decisions the PDFs leave open).
 
@@ -24,6 +24,13 @@
 - Fuzzy Logic Toolbox function signatures in this plan are from memory. Before first use of any toolbox function, confirm its signature with `help <name>` in MATLAB and follow the installed version if it differs.
 - Figures are exported with `exportgraphics(fig, path, Resolution=200)` from invisible figures (`figure(Visible="off")`), PNG, white background.
 - Each driver starts with `rng(0)` and `close all` and must be re-runnable: it overwrites `out/`.
+
+## Amendments (2026-12-01)
+
+- **A1 — Zadanie 2 tie.** With `trimf`, constant consequents give piecewise-linear interpolation (error `+d²·t(1−t)`) and tangent consequents give error `−d²·t(1−t)`: equal RMSE. Pre-computed sweep: best RMSE is 0.0809 (N = 7, trimf), so the old `< 0.05` check and the old trimf "linear beats constant" test could not pass. Tests and thresholds are corrected in Tasks 2 and 3; the report explains the tie.
+- **A2 — Markdown reports (Alex, 2026-12-01).** Reports are Markdown files with pictures, which Alex opens in Obsidian and exports to PDF. No `.docx`, no python-docx, no venv. Task 10 is rewritten accordingly.
+- **A3 — GUI screenshots live in `zadanie_N/gui/`** (tracked in git), not in `out/`, because `out/` is git-ignored and wiped by the clean rebuild.
+- **A4 — Report style follows the samples** (`Zadania_matlab/vzor_zadania_1.pdf` and the worked examples inside `zadanie_1.pdf` pp. 4–11 and `zadanie_2.pdf` pp. 3–10): a step-by-step walk-through where each step is one or two sentences followed by a screenshot or figure (FIS overview, MF editor per variable, rules, rule viewer, surface), an input-data table for Zadanie 2, and a short "Záver".
 
 ## Design decisions (not in the PDFs)
 
@@ -92,10 +99,11 @@ zadanie_1/
   run_zadanie1.m     variant families, tables, figures
   tests/test_zadanie1.m
   out/
+zadanie_N/gui/       gui_*.png GUI screenshots (captured in Task 11, tracked)
 report/
-  make_reports.py    builds the three .docx files from out/
-  requirements.txt   python-docx
-odovzdanie/          Zadanie_1_Hantak.docx, Zadanie_2_Hantak.docx, Zadanie_3_Hantak.docx (generated)
+  make_reports.py    builds the three .md reports from out/ and gui/
+  check_reports.py   counts images/tables, checks image links
+odovzdanie/          Zadanie_1_Hantak.md, Zadanie_2_Hantak.md, Zadanie_3_Hantak.md, img/ (generated)
 ```
 
 ## Review Focus
@@ -201,9 +209,15 @@ function test_more_mfs_is_better(t)
     verifyLessThan(t, r7, r3);
 end
 function test_linear_beats_constant(t)
+    % gaussmf: with trimf the two consequent types tie exactly (see amendment A1)
+    rc = evalModel(buildSugeno(5, "gaussmf", "constant", "wtaver"));
+    rl = evalModel(buildSugeno(5, "gaussmf", "linear", "wtaver"));
+    verifyLessThan(t, rl, rc);
+end
+function test_trimf_constant_linear_tie(t)
     rc = evalModel(buildSugeno(5, "trimf", "constant", "wtaver"));
     rl = evalModel(buildSugeno(5, "trimf", "linear", "wtaver"));
-    verifyLessThan(t, rl, rc);
+    verifyEqual(t, rl, rc, AbsTol=1e-9);
 end
 function test_edges_finite(t)
     [~, ~, ~, yHat] = evalModel(buildSugeno(3, "gaussmf", "constant", "wtsum"));
@@ -226,7 +240,7 @@ end
 **Interfaces:**
 - Consumes: `buildSugeno`, `evalModel`.
 - Produces in `zadanie_2/out/`:
-  - `results.csv` — 24 rows, columns `N,shape,consequent,defuzz,rmse,maxErr`, sorted by `rmse` ascending.
+  - `results.csv` — 24 rows, columns `N,shape,consequent,defuzz,rmse,maxErr`, sorted by `rmse` ascending. `rmse` and `maxErr` are rounded to 9 decimals before sorting and writing. Ties are broken in this order: `maxErr` ascending, `constant` before `linear`, `wtaver` before `wtsum`, `trimf` before `gaussmf`. `best.fis` is row 1 after this sort (amendment A1: several N = 7 trimf models tie exactly).
   - `uloha1_constant.fis`, `uloha2_linear.fis` (N = 5, gaussmf, wtaver — mirrors the sample solution), `best.fis`.
   - `uloha1_mf.png`, `uloha1_fit.png`, `uloha2_fit.png` (model vs. true function), `best_mf.png`, `best_fit.png`, `compare_rmse.png` (grouped bar chart of RMSE by N, one group per shape/consequent, wtaver only), `compare_defuzz.png` (wtaver vs. wtsum for gaussmf).
   - `data_table.csv` — the centres `c_k` and `f(c_k)` for N = 5 (the "input data" table in the report).
@@ -240,7 +254,7 @@ Expected: exits 0; prints the top 5 rows of the results table.
 
 - [ ] **Step 3: Check outputs**
 
-Run: `matlab -batch "T = readtable('zadanie_2/out/results.csv'); assert(height(T)==24); assert(issorted(T.rmse)); assert(T.rmse(1) < 0.05); d = dir('zadanie_2/out/*.png'); assert(numel(d)==7)"`
+Run: `matlab -batch "T = readtable('zadanie_2/out/results.csv'); assert(height(T)==24); assert(issorted(T.rmse)); assert(T.rmse(1) < 0.1); d = dir('zadanie_2/out/*.png'); assert(numel(d)==7)"`
 Expected: exits 0.
 
 - [ ] **Step 4: Re-run and confirm identical results** — run the driver again; `results.csv` is byte-identical (`shasum` before and after).
@@ -516,42 +530,46 @@ Expected: exits 0.
 
 ---
 
-### Task 10: Word reports
+### Task 10: Markdown reports
 
 **Files:**
-- Create: `report/make_reports.py`, `report/requirements.txt`
+- Create: `report/make_reports.py` (Python 3 standard library only; run with `/opt/homebrew/bin/python3`)
 
 **Interfaces:**
-- Consumes: everything in the three `out/` folders (names as listed in Tasks 3, 7, 9).
-- Produces: `odovzdanie/Zadanie_1_Hantak.docx`, `Zadanie_2_Hantak.docx`, `Zadanie_3_Hantak.docx`.
-- CLI: `python report/make_reports.py [1|2|3|all]` (default `all`). Exits non-zero naming the first missing input file.
+- Consumes: everything in the three `out/` folders (names as listed in Tasks 3, 7, 9), plus any `zadanie_N/gui/gui_*.png` present.
+- Produces: `odovzdanie/Zadanie_1_Hantak.md`, `Zadanie_2_Hantak.md`, `Zadanie_3_Hantak.md`, and `odovzdanie/img/zN/` holding a copy of every image the report for Zadanie N uses. `odovzdanie/` is self-contained: it can be opened as (or copied into) an Obsidian vault.
+- CLI: `python3 report/make_reports.py [1|2|3|all]` (default `all`). Exits non-zero naming the first missing input file. Re-running overwrites the `.md` files and `img/`.
+- GUI screenshots: the script holds, per report, an ordered mapping from report item to an expected `gui_<name>.png`. A present file is embedded before the generated figure for the same item; an absent one is skipped silently. The mapping's names are listed in a comment block at the top of the script so the screenshot step (Task 11) knows what to capture.
 
-Report contents (Slovak, A4, headings, numbered figure and table captions, numbers to 3–4 significant figures, decimal comma in running text):
+Markdown conventions (must render in Obsidian and survive its PDF export):
+- Images: standard Markdown with relative paths, `![Obr. 3: …](img/z2/best_fit.png)`, followed by an italic caption line `*Obr. 3: …*`. No wiki-links, no absolute paths, no HTML `<img>`.
+- Tables: pipe tables with an italic caption line `*Tab. 2: …*` above.
+- Math: `$…$` / `$$…$$` (Obsidian MathJax).
+- A page break `<div style="page-break-after: always;"></div>` after the title block and before the appendix.
+- No YAML front matter.
+
+Report contents (Slovak, headings, numbered figure and table captions, numbers to 3–4 significant figures, decimal comma in running text; style per amendment A4):
 
 - **All three:** title block (Kontroling, Zadanie N, Alex Hanták, academic year from the PDF), the assignment text paraphrased in one paragraph, a closing "Záver" that states the chosen/best model with its numbers, and an appendix listing the delivered files.
 - **Zadanie 2:** assigned function and domain; the data table; Úloha 1 (constant consequents: MFs figure, rules, fit figure); Úloha 2 (linear consequents: the tangent parameters, fit figure); Úloha 3 (full results table, RMSE bar chart, defuzzification comparison, the note that Sugeno has only `wtaver`/`wtsum`); conclusion naming the best model.
 - **Zadanie 3:** plant; block diagram figure and the reason for the integrator on the controller output; gains; for each of the four controllers the MF figure, rule table, surface and response; the comparison table (overshoot %, settling time s) and comparison figure; conclusion.
 - **Zadanie 1:** process and variables; baseline model (MF figures, rule table, surface); the reference and how "optimal" is judged, stated as the author's own criterion; one subsection per variant family (a–d) with its table rows and figures; test-point table; the selected model and why.
 
-- [ ] **Step 1: Create the environment**
+- [ ] **Step 1: Implement `make_reports.py`.** Text is written in the script as Slovak prose; every number comes from the CSV files, never typed in. The Zadanie 2 report explains the trimf constant/linear tie (amendment A1).
 
-Run: `python3 -m venv .venv && .venv/bin/pip install -r report/requirements.txt`
+- [ ] **Step 2: Build**
 
-- [ ] **Step 2: Implement `make_reports.py`.** Text is written in the script as Slovak prose; every number comes from the CSV files, never typed in.
+Run: `/opt/homebrew/bin/python3 report/make_reports.py all`
+Expected: exits 0, three `.md` files in `odovzdanie/`.
 
-- [ ] **Step 3: Build**
+- [ ] **Step 3: Verify content** — write `report/check_reports.py` (standard library) that, for each report, counts image links and pipe tables and asserts every linked image file exists relative to the `.md`. Run it.
+Expected (without GUI screenshots): Zadanie 1 ≥ 12 images and ≥ 4 tables; Zadanie 2 ≥ 6 images and ≥ 2 tables; Zadanie 3 ≥ 14 images and ≥ 5 tables; zero broken links; exit 0.
 
-Run: `.venv/bin/python report/make_reports.py all`
-Expected: exits 0, three `.docx` files in `odovzdanie/`.
+- [ ] **Step 4: Missing-input check** — temporarily rename `zadanie_2/out/results.csv`, run `make_reports.py 2`, expect a non-zero exit naming that file; restore it.
 
-- [ ] **Step 4: Verify content**
+- [ ] **Step 5: GUI-optional check** — create a dummy `zadanie_2/gui/` PNG under one of the mapped names, rebuild report 2, confirm the image count rises by one and the link resolves; delete the dummy and rebuild.
 
-Run: `.venv/bin/python -c "import docx,sys; [print(f, len(docx.Document(f'odovzdanie/{f}').inline_shapes), len(docx.Document(f'odovzdanie/{f}').tables)) for f in ['Zadanie_1_Hantak.docx','Zadanie_2_Hantak.docx','Zadanie_3_Hantak.docx']]"`
-Expected: Zadanie 1 ≥ 12 images and ≥ 4 tables; Zadanie 2 ≥ 6 images and ≥ 2 tables; Zadanie 3 ≥ 14 images and ≥ 5 tables.
-
-- [ ] **Step 5: Missing-input check** — temporarily rename `zadanie_2/out/results.csv`, run `make_reports.py 2`, expect a non-zero exit naming that file; restore it.
-
-- [ ] **Step 6: Commit** — `feat: Word report generator`
+- [ ] **Step 6: Commit** — `feat: Markdown report generator`
 
 ---
 
@@ -561,8 +579,8 @@ Expected: Zadanie 1 ≥ 12 images and ≥ 4 tables; Zadanie 2 ≥ 6 images and �
 - [ ] **Step 2:** Run all tests: `matlab -batch "r = runtests({'zadanie_1/tests','zadanie_2/tests','zadanie_3/tests'}); disp(table(r)); assertSuccess(r)"`.
 - [ ] **Step 3:** Read each report end to end against its PDF: every "Úlohy" item has a section; the numbers in the conclusions match the CSVs.
 - [ ] **Step 4:** GUI screenshots (main session, via computer use on the MATLAB desktop; not delegated). The sample `Zadania_matlab/vzor_zadania_1.pdf` is built almost entirely from GUI screenshots, so each report gets them:
-  - Zadanie 1, for the selected model: FIS overview (`fuzzyLogicDesigner(fis)`), membership function view for `M`, `ZB`, `CP`, rule editor, rule viewer at one test point, surface viewer. Saved as `zadanie_1/out/gui_*.png`.
-  - Zadanie 2, for `uloha1_constant`, `uloha2_linear`, `best`: MF view of `x`, output/consequent view, rules, surface. Saved as `zadanie_2/out/gui_*.png`.
-  - Zadanie 3: the open `fuzzy_loop.slx` diagram, and for one controller the MF views and rules. Saved as `zadanie_3/out/gui_*.png`.
-  - `make_reports.py` includes every `gui_*.png` present, placed before the generated figure for the same item, and does not fail if they are absent. Rebuild the reports after capturing.
-- [ ] **Step 5:** Tell Alex what to send: the `.docx` per task plus that task's folder (scripts, `.fis`, `.slx`). Sending the emails is left to Alex.
+  - Zadanie 1, for the selected model: FIS overview (`fuzzyLogicDesigner(fis)`), membership function view for `M`, `ZB`, `CP`, rule editor, rule viewer at one test point, surface viewer. Saved as `zadanie_1/gui/gui_*.png`.
+  - Zadanie 2, for `uloha1_constant`, `uloha2_linear`, `best`: MF view of `x`, output/consequent view, rules, surface. Saved as `zadanie_2/gui/gui_*.png`.
+  - Zadanie 3: the open `fuzzy_loop.slx` diagram, and for one controller the MF views and rules. Saved as `zadanie_3/gui/gui_*.png`.
+  - File names follow the mapping at the top of `make_reports.py`. Rebuild the reports after capturing and re-run `check_reports.py`.
+- [ ] **Step 5:** Tell Alex what to do: open `odovzdanie/` in Obsidian, export each `.md` to PDF, and send the PDF plus that task's folder (scripts, `.fis`, `.slx`). Sending the emails is left to Alex.
