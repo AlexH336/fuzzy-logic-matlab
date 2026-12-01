@@ -17,13 +17,12 @@ n = size(cfg, 1);
 id = strings(n, 1); eMFs = zeros(n, 1); deMFs = zeros(n, 1); duMFs = zeros(n, 1);
 shape = strings(n, 1); rules = zeros(n, 1);
 overshootPct = zeros(n, 1); settlingTime = zeros(n, 1); steadyStateError = zeros(n, 1);
-res = cell(n, 1); fises = cell(n, 1);
+res = cell(n, 1);
 
 for k = 1:n
     id(k) = cfg{k, 1}; shape(k) = cfg{k, 3};
     fis = buildController(cfg{k, 2}, shape(k));
     assert(string(fis.Name) == id(k), 'Controller name %s does not match id %s.', fis.Name, id(k));
-    fises{k} = fis;
     writeToFis(fis, fullfile(outDir, id(k) + ".fis"));
 
     out = runLoop(fis, gains);
