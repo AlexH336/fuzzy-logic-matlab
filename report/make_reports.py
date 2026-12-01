@@ -254,7 +254,7 @@ class Doc:
         header = list(raw[0])
         if first_header:
             header[0] = first_header
-        rows = [[f"**`{r[0]}`**"] + [f"`{c}`" for c in r[1:]] for r in raw[1:]]
+        rows = [[f"`{r[0]}`"] + [f"`{c}`" for c in r[1:]] for r in raw[1:]]
         self.table(caption, header, rows, align=["l"] + ["c"] * (len(header) - 1))
 
     # -- boilerplate --------------------------------------------------------
@@ -271,24 +271,19 @@ class Doc:
         self.lines.append(PAGE_BREAK)
         self.lines.append("")
 
-    def appendix(self, intro, groups, simulink=False):
+    def appendix(self, items, simulink=False):
         n = self.n
         self.lines.append(PAGE_BREAK)
         self.lines.append("")
         self.h(2, "Príloha: odovzdané súbory")
-        self.add(intro)
-        tools = "Fuzzy Logic Toolbox, Simulink" if simulink else "Fuzzy Logic Toolbox"
-        self.add(f"**Spustenie.** V MATLABe (R2026b, {tools}) z koreňa projektu: "
-                 f"`run('zadanie_{n}/run_zadanie{n}.m')`; výstupy vzniknú v `zadanie_{n}/out/`. "
-                 f"Testy: `runtests('zadanie_{n}/tests')`.")
-        self.add(f"Všetky obrázky sú v tejto správe (v priečinku `odovzdanie/img/z{n}/`); generuje ich "
-                 f"`run_zadanie{n}.m` do `out/`, snímky GUI sú v `zadanie_{n}/gui/`.")
-        for title, items in groups:
-            self.lines.append(f"**{title}**")
-            self.lines.append("")
-            for path, desc in items:
-                self.lines.append(f"- `{path}` – {desc}")
-            self.lines.append("")
+        tools = "Fuzzy Logic Toolbox a Simulink" if simulink else "Fuzzy Logic Toolbox"
+        self.add(f"Celý výpočet spustíme v MATLABe (R2026b, {tools}) z koreňa projektu príkazom "
+                 f"`run('zadanie_{n}/run_zadanie{n}.m')`, testy príkazom `runtests('zadanie_{n}/tests')`.")
+        for path, desc in items:
+            self.lines.append(f"- `{path}`: {desc}")
+        self.lines.append("")
+        self.add(f"Modely (`.fis`) a tabuľky (`.csv`) sa zapíšu do `zadanie_{n}/out/`. Obrázky z tejto správy "
+                 f"sú v `odovzdanie/img/z{n}/`, snímky z GUI v `zadanie_{n}/gui/`.")
 
     def write(self, filename):
         OUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -305,37 +300,22 @@ class Doc:
 def describe(p):
     """One-line purpose of a project file, by name."""
     known = {
-        "buildWasher.m": "zostavenie fuzzy modelu práčky (varianty podľa zadania)",
-        "evalWasher.m": "vyhodnotenie modelu voči referencii (RMSE, maximálna chyba, monotónnosť)",
-        "refCP.m": "referenčná závislosť času prania",
-        "run_zadanie1.m": "hlavný skript: vytvorí a vyhodnotí všetky varianty, zapíše tabuľky a obrázky do `out/`",
-        "buildSugeno.m": "zostavenie modelu typu Sugeno",
-        "evalModel.m": "vyhodnotenie modelu voči presnej funkcii (RMSE, maximálna chyba)",
-        "run_zadanie2.m": "hlavný skript: vytvorí a porovná všetky modely, zapíše tabuľky a obrázky do `out/`",
-        "buildController.m": "zostavenie fuzzy kontroléra typu Mamdani",
-        "buildLoopModel.m": "zostavenie simulačného modelu regulačnej slučky",
-        "printLoopModel.m": "obrázok blokovej schémy slučky",
-        "runLoop.m": "simulácia regulačnej slučky s daným kontrolérom",
-        "stepMetrics.m": "preregulovanie, doba regulácie a ustálená odchýlka z odozvy na skok",
-        "run_zadanie3.m": "hlavný skript: vytvorí a odsimuluje všetky kontroléry, zapíše tabuľky a obrázky do `out/`",
-        "fuzzy_loop.slx": "simulačný model regulačnej slučky (Simulink)",
-        "best.txt": "identifikátor vybraného modelu",
-        "results.csv": "súhrnná tabuľka výsledkov",
-        "gains.csv": "použité zosilnenia `Ke`, `Kde`, `Ku`",
-        "testpoints.csv": "výstup variantov v pomenovaných testovacích bodoch",
-        "data_table.csv": "stredy funkcií príslušnosti a hodnoty funkcie v nich",
+        "buildWasher.m": "zostaví fuzzy model práčky",
+        "evalWasher.m": "porovná model s referenciou (RMSE, maximálna chyba, monotónnosť)",
+        "refCP.m": "referenčný čas prania",
+        "run_zadanie1.m": "hlavný skript, vytvorí a vyhodnotí všetky varianty",
+        "buildSugeno.m": "zostaví model typu Sugeno",
+        "evalModel.m": "porovná model s presnou funkciou (RMSE, maximálna chyba)",
+        "run_zadanie2.m": "hlavný skript, vytvorí a porovná všetky modely",
+        "buildController.m": "zostaví fuzzy kontrolér typu Mamdani",
+        "buildLoopModel.m": "zostaví simulačný model slučky",
+        "printLoopModel.m": "nakreslí blokovú schému slučky",
+        "runLoop.m": "odsimuluje slučku s daným kontrolérom",
+        "stepMetrics.m": "vypočíta preregulovanie, dobu regulácie a ustálenú odchýlku",
+        "run_zadanie3.m": "hlavný skript, vytvorí a odsimuluje všetky kontroléry",
+        "fuzzy_loop.slx": "model slučky v Simulinku",
     }
-    if p.name in known:
-        return known[p.name]
-    if p.parent.name == "tests":
-        return "testy (`runtests`)"
-    if p.name.endswith("_grid.csv"):
-        return "výstup modelu na sieti testovacích bodov"
-    if p.name.endswith("_rules.csv"):
-        return "báza pravidiel (tabuľka)"
-    if p.suffix == ".fis":
-        return "model vo formáte FIS"
-    return "výsledky vo formáte CSV" if p.suffix == ".csv" else "súbor projektu"
+    return known.get(p.name, "súbor projektu")
 
 
 def listing(doc, patterns):
@@ -352,113 +332,85 @@ def listing(doc, patterns):
 # ==========================================================================
 
 Z2_INTRO = """
-Úlohou je pre zadanú nelineárnu funkciu $y = (x+2)^2$ navrhnúť fuzzy model typu Sugeno,
-ktorý ju aproximuje pomocou fuzzy množín. V úlohe 1 majú pravidlá konštantný výstup
-(singleton), v úlohe 2 lineárny výstup. V úlohe 3 porovnáme kvalitu modelov pri rôznom
-počte a tvare funkcií príslušnosti a pri rôznych defuzzifikačných metódach a vyberieme
-z nich najlepší.
+Úlohou bolo aproximovať funkciu $y = (x+2)^2$ fuzzy modelom typu Sugeno, v úlohe 1
+s konštantným výstupom pravidiel (singleton) a v úlohe 2 s lineárnym. V úlohe 3 sme rôzne
+modely porovnali a vybrali najlepší.
 """
 
 Z2_SETUP = """
-Funkciu aproximujeme na intervale $x \\in [-4, 0]$. Interval je súmerný okolo vrcholu
-paraboly v bode $x = -2$, takže výstup sa mení v rozsahu $y \\in [0, 4]$.
-
-Stredy funkcií príslušnosti $c_k$ rozložíme rovnomerne po celom intervale vrátane oboch
-krajných bodov, vzdialenosť susedných stredov je $d = 4/(N-1)$, kde $N$ je počet funkcií
-príslušnosti. Trojuholníková funkcia `trimf` má parametre $[c-d,\\ c,\\ c+d]$. Gaussovská
-funkcia `gaussmf` má $\\sigma = d/<<sr>>$, takže sa susedné funkcie pretínajú vo výške 0,5.
-Každej funkcii príslušnosti zodpovedá práve jedno pravidlo s váhou 1.
-
-Kvalitu modelu meriame pomocou RMSE a maximálnej absolútnej chyby voči presnej funkcii
-v 201 rovnomerne rozložených bodoch intervalu.
+Funkciu sme aproximovali na intervale $x \\in [-4, 0]$, ktorý je súmerný okolo vrcholu
+$x = -2$, takže $y \\in [0, 4]$. Stredy funkcií príslušnosti $c_k$ sú rozložené rovnomerne
+vrátane krajných bodov, vo vzdialenosti $d = 4/(N-1)$, kde $N$ je počet funkcií. Trojuholník `trimf` má parametre
+$[c-d,\\ c,\\ c+d]$ a `gaussmf` má $\\sigma = d/<<sr>>$, aby sa susedné funkcie pretínali vo výške 0,5.
+Každá funkcia má jedno pravidlo s váhou 1. RMSE a maximálnu absolútnu chybu sme merali
+v 201 rovnomerne rozložených bodoch.
 """
 
 Z2_U1 = """
-Najprv potrebujeme vstupné údaje na aproximáciu. Pre $N = <<N>>$ funkcií príslušnosti sú
-stredy $c_k$ a hodnoty funkcie v nich uvedené v tabuľke nižšie. Vytvoríme nový FIS typu
-Sugeno s jedným vstupom `x` a jedným výstupom `y` a pre vstup zvolíme <<N>> gaussovských
-funkcií príslušnosti `mf1` až `mf<<N>>` so stredmi v bodoch $c_k$. Defuzzifikácia je `wtaver`.
+Najprv sme si určili vstupné údaje pre $N = <<N>>$. V MATLABe sme potom vytvorili FIS typu
+Sugeno so vstupom `x` a výstupom `y` a pre vstup sme nastavili <<N>> gaussovských funkcií
+`mf1` až `mf<<N>>` so stredmi v bodoch $c_k$ (defuzzifikácia `wtaver`).
 """
 
 Z2_U1_RULES = """
-Výstup každého pravidla je konštanta, teda hodnota funkcie v strede príslušnej funkcie
-príslušnosti, $f(c_k)$. Pravidlá majú tvar:
+Výstupom každého pravidla je konštanta $f(c_k)$:
 """
 
 Z2_U1_RESULT = """
-Výsledný model aproximuje parabolu s chybou RMSE = <<rmse>> a maximálnou chybou <<maxerr>>.
-Konštantné výstupy dávajú hladkú krivku, ktorá sa však od presnej paraboly viditeľne odchyľuje.
+Model má RMSE = <<rmse>> a maximálnu chybu <<maxerr>>. Krivka je hladká, ale od paraboly
+sa viditeľne odchyľuje.
 """
 
 Z2_U2 = """
-V druhom modeli ponecháme vstupné funkcie príslušnosti z úlohy 1 a zmeníme len výstupy
-pravidiel: namiesto konštanty použijeme lineárnu funkciu $y = a\\,x + b$. Ako lineárnu
-náhradu zvolíme dotyčnicu funkcie v strede $c_k$:
+V úlohe 2 sme vstupné funkcie nechali a výstupy pravidiel sme zmenili na dotyčnice funkcie
+v strede $c_k$:
 
 $$y = f(c_k) + f'(c_k)\\,(x - c_k) = 2\\,(c_k + 2)\\,x + 4 - c_k^2 .$$
 
-Parametre $[a,\\ b]$ všetkých pravidiel sú v tabuľke:
+Parametre pravidiel vyšli takto:
 """
 
 Z2_U2_RESULT = """
-Model s lineárnymi výstupmi dosiahol RMSE = <<rmse>> a maximálnu chybu <<maxerr>>, čo je
-oproti konštantným výstupom z úlohy 1 (RMSE = <<rmse1>>) <<verdict>>. Lineárne výstupy
-sledujú sklon funkcie v okolí každého stredu, preto sa krivka modelu viac drží presnej
-paraboly.
+Model s lineárnymi výstupmi má RMSE = <<rmse>> a maximálnu chybu <<maxerr>>, teda <<verdict>>
+než v úlohe 1 (RMSE = <<rmse1>>). Lineárne výstupy sledujú sklon funkcie okolo každého stredu,
+preto sa krivka viac drží paraboly.
 """
 
 Z2_U3_INTRO = """
-Pre porovnanie sme vyhodnotili všetky kombinácie počtu funkcií príslušnosti
-$N \\in \\{3, 5, 7\\}$, tvaru funkcií príslušnosti (`trimf`, `gaussmf`), typu výstupu
-(konštantný, lineárny) a defuzzifikačnej metódy (`wtaver`, `wtsum`), spolu <<count>> modelov.
-Modely sú v tabuľke zoradené podľa RMSE od najlepšieho. Pri rovnakom RMSE sa rozhoduje
-podľa maximálnej chyby, potom podľa jednoduchšieho typu výstupu (konštantný pred
-lineárnym), podľa metódy (`wtaver` pred `wtsum`) a podľa tvaru (`trimf` pred `gaussmf`).
+V úlohe 3 sme vyhodnotili všetky kombinácie $N \\in \\{3, 5, 7\\}$, tvaru (`trimf`, `gaussmf`),
+výstupu (konštantný, lineárny) a defuzzifikácie (`wtaver`, `wtsum`), spolu <<count>> modelov
+zoradených podľa RMSE. Pri rovnakom RMSE rozhodla maximálna chyba, potom sme dali prednosť
+konštantnému výstupu pred lineárnym, `wtaver` pred `wtsum` a `trimf` pred `gaussmf`.
 """
 
 Z2_U3_DEFUZZ = """
-**Defuzzifikačné metódy.** Zadanie spomína metódy `centroid`, `mom` a `bisector`. Tie patria
-k fuzzy modelom typu Mamdani, v ktorých je výstup fuzzy množina. Systém typu Sugeno má
-výstup v tvare singletonov alebo lineárnych funkcií a v MATLABe pre neho existujú len dve
-metódy: vážený priemer `wtaver` a vážený súčet `wtsum`. Preto porovnávame práve tieto dve.
-
-Pre funkcie `trimf` dávajú obe metódy rovnaký výsledok, lebo súčet váh susedných
-trojuholníkov je v každom bode intervalu rovný 1 a delenie súčtom váh v `wtaver` nič
-nezmení. Pri `gaussmf` sa váhy nesčítajú na 1: v strede funkcie príslušnosti je
-súčet váh približne <<wsum>> (príspevok vlastnej funkcie plus príspevky dvoch susedov). Metóda `wtsum`
-ho nenormuje, a preto je výstup skreslený. <<wtsumNote>>
+Metódy `centroid`, `mom` a `bisector` zo zadania patria k modelom typu Mamdani, kde je výstupom
+fuzzy množina. Pre Sugeno má MATLAB len vážený priemer `wtaver` a vážený súčet `wtsum`, preto
+sme porovnali tieto dve. Pri `trimf` dávajú rovnaký výsledok, lebo váhy susedných trojuholníkov
+majú v každom bode súčet 1. Gaussovské váhy majú v strede funkcie súčet asi <<wsum>> (vlastná
+funkcia a dvaja susedia) a `wtsum` ho nenormuje, takže výstup je skreslený. <<wtsumNote>>
 """
 
 Z2_U3_TIE = """
-**Konštantný a lineárny výstup pri `trimf`.** V tabuľke vidno, že pri funkciách `trimf`
-majú modely s konštantnými aj lineárnymi výstupmi presne rovnakú chybu (pre každé $N$).
-Nie je to náhoda. Medzi dvoma susednými stredmi $a$ a $b = a + d$ sú pre
-$x = a + t\\,d$, $t \\in [0, 1]$, váhy pravidiel so stredmi $a$ a $b$ rovné $1-t$ a $t$.
-Konštantné výstupy dávajú lineárnu interpoláciu medzi $f(a)$ a $f(b)$, ktorá leží nad
-konvexnou parabolou o $+d^2\\,t(1-t)$. Dotyčnica $T_c(x)$ v strede $c$ sa od paraboly líši o
-$(x-c)^2$, teda $T_c(x) = f(x) - (x-c)^2$, a preto je výstup modelu s lineárnymi konzekventmi
-$$(1-t)\\,T_a(x) + t\\,T_b(x) = f(x) - \\big[(1-t)\\,t^2 d^2 + t\\,(1-t)^2 d^2\\big] = f(x) - d^2\\,t(1-t),$$
-teda chyba má rovnakú veľkosť, len opačné znamienko. RMSE aj maximálna chyba sú preto
-rovnaké. Keďže ide o rovnako presné modely, v zhode s pravidlom o jednoduchšom modeli
-uprednostňujeme konštantné výstupy: majú menej parametrov.
+Pri `trimf` majú konštantné aj lineárne výstupy presne rovnakú chybu pre každé $N$. S trojuholníkmi
+je konštantný model medzi susednými stredmi priamka medzi bodmi paraboly a leží nad ňou, model
+s dotyčnicami leží o rovnaký kúsok pod ňou. Chyba je teda rovnako veľká, len s opačným znamienkom,
+a vybrali sme jednoduchší konštantný výstup, ktorý má menej parametrov.
 """
 
 Z2_U3_BEST = """
-Najlepším modelom je podľa tabuľky model s <<N>> funkciami príslušnosti tvaru `<<shape>>`,
-<<cons>> výstupmi a defuzzifikáciou `<<defuzz>>`: RMSE = <<rmse>>, maximálna chyba <<maxerr>>.
-Rovnako dobré sú ešte <<ties>> ďalšie modely (rovnaké RMSE aj maximálna chyba, tabuľka vyššie),
-vybrali sme prvý z nich podľa pravidla uvedeného v úvode úlohy 3.
+Najlepší je model, ktorý má <<nf>> príslušnosti `<<shape>>`, <<cons>> výstupy a defuzzifikáciu
+`<<defuzz>>`. Jeho RMSE je <<rmse>> a maximálna chyba <<maxerr>>. Rovnakú chybu majú ešte
+<<ties>> ďalšie modely, vybrali sme prvý podľa poradia z úvodu úlohy 3.
 """
 
 Z2_CONCLUSION = """
-Aproximovali sme funkciu $y = (x+2)^2$ na intervale $[-4, 0]$ fuzzy modelmi typu Sugeno
-s konštantnými aj lineárnymi výstupmi pravidiel. Z <<count>> vyhodnotených modelov je
-najlepší model s <<N>> funkciami príslušnosti tvaru `<<shape>>` a <<cons>> výstupmi
-(`<<defuzz>>`), ktorého chyba je RMSE = <<rmse>> a maximálna chyba <<maxerr>> (hodnoty funkcie
-sa pohybujú v rozsahu 0 až 4). Zvyšovanie počtu funkcií príslušnosti znižuje chybu vo všetkých
-sledovaných kombináciách (<<nTrend>>). Pri `trimf` majú konštantné a lineárne výstupy rovnakú
-chybu, pri `gaussmf` s metódou `wtaver` sú lineárne výstupy presnejšie než konštantné pre každé $N$. Metóda `wtsum` pri
-gaussovských funkciách nenormuje váhy, a preto je pri konštantných výstupoch horšia než `wtaver`.
+Funkciu $y = (x+2)^2$ sme aproximovali modelmi typu Sugeno s konštantnými aj lineárnymi výstupmi
+a chyba klesala s počtom funkcií príslušnosti vo všetkých kombináciách. Pri `trimf` mali oba typy
+výstupov rovnakú chybu, pri `gaussmf` s `wtaver` boli lineárne presnejšie pre každé $N$ a `wtsum`
+bol pri gaussovských funkciách s konštantnými výstupmi horší. Z <<count>> modelov vyšiel najlepší
+model s <<N>> funkciami `<<shape>>` a <<cons>> výstupmi (`<<defuzz>>`), ktorý má RMSE = <<rmse>>
+a maximálnu chybu <<maxerr>> pri hodnotách funkcie od 0 do 4.
 """
 
 
@@ -505,17 +457,16 @@ def build_z2():
     lin_wt = [(N, row(N, "gaussmf", "linear", "wtsum")["rmse"] < row(N, "gaussmf", "linear", "wtaver")["rmse"])
               for N in (3, 5, 7)]
     if all(not b for _, b in lin_wt):
-        wtsum_note = "Pri lineárnych výstupoch je `wtsum` pre gaussovské funkcie tiež horší."
+        wtsum_note = "Pri konštantných aj lineárnych výstupoch je `wtsum` horší než `wtaver` pre každé $N$."
     else:
         def n_text(ns):
             ns = [str(n) for n in ns]
             return f"$N = {ns[0]}$" + (" a " + join_and(ns[1:]) if len(ns) > 1 else "")
         better = n_text([N for N, b in lin_wt if b])
         worse = n_text([N for N, b in lin_wt if not b]) if not all(b for _, b in lin_wt) else ""
-        wtsum_note = (f"Pri konštantných výstupoch je `wtsum` horší než `wtaver` pre každé $N$. "
-                      f"Pri lineárnych výstupoch je skreslenie menej jednoznačné: pre {better} vyšiel "
-                      f"`wtsum` o niečo lepšie (nadhodnotenie váh čiastočne vyrovná to, že dotyčnice ležia "
-                      f"pod parabolou)" + (f", pre {worse} je horší." if worse else "."))
+        wtsum_note = (f"Pri konštantných výstupoch je `wtsum` horší pre každé $N$. Pri lineárnych "
+                      f"vyšiel pre {better} o niečo lepší, lebo väčšie váhy čiastočne vyrovnajú to, "
+                      f"že dotyčnice ležia pod parabolou" + (f", pre {worse} je horší." if worse else "."))
 
     d.title("II", "Aproximácia nelineárnej funkcie pomocou fuzzy modelu typu Sugeno")
 
@@ -555,7 +506,7 @@ def build_z2():
                            ("gui_uloha2_surface.png", "Control Surface: výstup modelu s lineárnymi konzekventmi")])
     d.fig("uloha2_fit.png", "Aproximácia funkcie $y = (x+2)^2$ modelom s lineárnym výstupom (úloha 2)")
     d.add(fill(Z2_U2_RESULT, rmse=fmtf(r2["rmse"], 4), maxerr=fmtf(r2["maxErr"], 4), rmse1=fmtf(r1["rmse"], 4),
-               verdict="menšia chyba" if r2["rmse"] < r1["rmse"] else "väčšia chyba"))
+               verdict="menšiu chybu" if r2["rmse"] < r1["rmse"] else "väčšiu chybu"))
 
     # ---- Úloha 3
     d.h(2, "Úloha 3: Porovnanie modelov a výber najlepšieho")
@@ -566,17 +517,18 @@ def build_z2():
               f"`{r['defuzz']}`", fmtf(r["rmse"], 4), fmtf(r["maxErr"], 4)] for r in res],
             align=["r", "l", "l", "l", "r", "r"])
     d.fig("compare_rmse.png", "RMSE modelov podľa počtu funkcií príslušnosti (defuzzifikácia `wtaver`)")
-    d.add("Chyba prudko klesá so zvyšujúcim sa počtom funkcií príslušnosti: najlepšie RMSE zo všetkých modelov je pri "
-          f"$N = 3$ rovné {fmtf(min(r['rmse'] for r in res if r['N'] == 3), 4)}, pri "
-          f"$N = 5$ je {fmtf(min(r['rmse'] for r in res if r['N'] == 5), 4)} a pri "
-          f"$N = 7$ je {fmtf(min(r['rmse'] for r in res if r['N'] == 7), 4)}.")
+    d.add("S väčším počtom funkcií chyba prudko klesá, najlepšie RMSE je "
+          f"{fmtf(min(r['rmse'] for r in res if r['N'] == 3), 4)} pri $N = 3$, "
+          f"{fmtf(min(r['rmse'] for r in res if r['N'] == 5), 4)} pri $N = 5$ a "
+          f"{fmtf(min(r['rmse'] for r in res if r['N'] == 7), 4)} pri $N = 7$.")
     d.add(Z2_U3_TIE)
     d.fig("compare_defuzz.png", "Porovnanie defuzzifikácie `wtaver` a `wtsum` pre `gaussmf`")
     d.add(fill(Z2_U3_DEFUZZ, wsum=fmt(wsum, 3), wtsumNote=wtsum_note))
 
     cons_sk = "konštantnými" if best["consequent"] == "constant" else "lineárnymi"
+    cons_acc = "konštantné" if best["consequent"] == "constant" else "lineárne"
     d.h(3, "Najlepší model")
-    d.add(fill(Z2_U3_BEST, N=best["N"], shape=best["shape"], cons=cons_sk, defuzz=best["defuzz"],
+    d.add(fill(Z2_U3_BEST, nf=nfun(best["N"]), shape=best["shape"], cons=cons_acc, defuzz=best["defuzz"],
                rmse=fmtf(best["rmse"], 4), maxerr=fmtf(best["maxErr"], 4), ties=len(ties) - 1))
     d.fig("best_mf.png", "Funkcie príslušnosti najlepšieho modelu",
           gui=[("gui_best_mf_x.png", "Membership Function (MF) Editor: vstup `x` najlepšieho modelu")])
@@ -588,18 +540,11 @@ def build_z2():
                            ("gui_best_surface.png", "Control Surface: výstup najlepšieho modelu")])
     d.fig("best_fit.png", "Aproximácia funkcie $y = (x+2)^2$ najlepším modelom")
 
-    trend = ", ".join(f"{fmtf(min(r['rmse'] for r in res if r['N'] == N), 4)} pri $N = {N}$" for N in (3, 5, 7))
     d.h(2, "Záver")
     d.add(fill(Z2_CONCLUSION, count=len(res), N=best["N"], shape=best["shape"], cons=cons_sk,
-               defuzz=best["defuzz"], rmse=fmtf(best["rmse"], 4), maxerr=fmtf(best["maxErr"], 4),
-               nTrend=f"najlepšie RMSE: {trend}"))
+               defuzz=best["defuzz"], rmse=fmtf(best["rmse"], 4), maxerr=fmtf(best["maxErr"], 4)))
 
-    d.appendix("Súčasťou odovzdania sú tieto súbory (cesty sú relatívne ku koreňu projektu).", [
-        ("Skripty a funkcie MATLAB", listing(d, ["*.m"])),
-        ("Testy", listing(d, ["tests/*.m"])),
-        ("Fuzzy modely", listing(d, ["out/*.fis"])),
-        ("Tabuľky", listing(d, ["out/*.csv"])),
-    ])
+    d.appendix(listing(d, ["*.m"]))
     return d.write("Zadanie_2_Hantak.md"), d
 
 
@@ -608,100 +553,85 @@ def build_z2():
 # ==========================================================================
 
 Z3_INTRO = """
-Úlohou je navrhnúť a v prostredí Matlab-Simulink odsimulovať riadenie zadaného procesu
-pomocou fuzzy kontroléra. Potrebujeme simulačnú schému s regulačnou slučkou a spätnou väzbou,
-fuzzy kontrolér s dvoma vstupmi (regulačná odchýlka $e = r - y$ a jej zmena $de$) a štyri
-rôzne kontroléry: s 3 + 3 funkciami príslušnosti vstupov a 5 funkciami výstupu a s 5 + 5
-funkciami príslušnosti vstupov a 5 funkciami výstupu, v tvaroch `trimf` alebo `gaussmf`.
-Kvalitu riadenia vyhodnotíme pomocou maximálneho preregulovania (%) a doby regulácie (s)
-a nakreslíme priebehy výstupu spolu so žiadanou hodnotou.
+Úlohou bolo v MATLABe a Simulinku odsimulovať riadenie procesu v uzavretej slučke fuzzy
+kontrolérom s dvoma vstupmi, odchýlkou $e = r - y$ a jej zmenou $de$. Porovnali sme štyri kontroléry
+s 3 + 3 alebo 5 + 5 funkciami príslušnosti vstupov a 5 funkciami výstupu, v tvare `trimf`
+alebo `gaussmf`, podľa maximálneho preregulovania (%) a doby regulácie (s).
 """
 
 Z3_PLANT = """
 Riadený proces je systém prvého rádu
 
-$$P(s) = \\frac{2{,}3}{37\\,s + 1},$$
+$$P(s) = \\frac{2{,}3}{37\\,s + 1}$$
 
-teda so zosilnením $b = 2{,}3$ a časovou konštantou $a = 37$ s. Žiadanou hodnotou je jednotkový
-skok $r$ v čase $t = 0$.
+so zosilnením $b = 2{,}3$ a časovou konštantou $a = 37$ s. Žiadaná hodnota $r$ je jednotkový
+skok v čase $t = 0$.
 """
 
 Z3_LOOP = """
-Regulačná slučka je zostavená v Simulinku podľa obrázka. Odchýlka $e = r - y$ sa vynásobí
-zosilnením `Ke` a obmedzí na rozsah $[-1, 1]$. Jej zmenu $de$ získame filtrovanou deriváciou
-$s/(0{,}5\\,s + 1)$, potom ju vynásobíme zosilnením `Kde` a tiež obmedzíme na $[-1, 1]$. Obe
-normované veličiny vstupujú do fuzzy kontroléra. Všetky premenné kontroléra (`e`, `de`, `du`)
-majú rozsah $[-1, 1]$.
+Slučku sme zostavili v Simulinku. Odchýlku $e$ násobíme zosilnením `Ke`, jej zmenu $de$
+dostaneme filtrovanou deriváciou $s/(0{,}5\\,s + 1)$ a násobíme zosilnením `Kde`. Obe potom
+obmedzíme na $[-1, 1]$, čo je aj rozsah všetkých premenných kontroléra (`e`, `de`, `du`).
 
-**Prečo výstup kontroléra integrujeme.** Výstup fuzzy kontroléra nie je priamo akčný zásah $u$,
-ale jeho prírastok (rýchlosť zmeny) `du`, ktorý sa po vynásobení zosilnením `Ku` integruje:
-$u = \\int Ku \\cdot du\\ dt$. Dôvod je v tom, že kontrolér závislý iba od $e$ a $de$ by
-na procese prvého rádu zanechal trvalú regulačnú odchýlku. V ustálenom stave je $de = 0$
-a symetrická báza pravidiel dáva pri $e = 0$ nulový výstup. Aby sa však výstup procesu ustálil
-na hodnote $y = 1$, treba trvalo nenulový zásah $u = 1/2{,}3 \\approx 0{,}43$, a ten by pri $e = 0$
-kontrolér nevedel vytvoriť. S integrátorom sa zásah $u$ mení dovtedy, kým
-je $e \\neq 0$, takže v ustálenom stave platí $e = 0$ (štruktúra typu PI).
+Výstupom kontroléra je prírastok `du`, ktorý vynásobíme zosilnením `Ku` a integrujeme, až tak
+dostaneme akčný zásah $u = \\int Ku \\cdot du\\ dt$. Bez integrátora by symetrická báza pravidiel
+pri $e = 0$ a $de = 0$ dala nulový zásah. Proces však na udržanie $y = 1$ potrebuje trvalý zásah
+$u = 1/2{,}3 \\approx 0{,}43$, takže by zostala trvalá regulačná odchýlka. S integrátorom sa $u$
+mení, kým odchýlka neklesne na nulu (štruktúra typu PI).
 """
 
 Z3_GAINS = """
-Zosilnenia `Ke`, `Kde` a `Ku` sú pre všetky štyri kontroléry rovnaké, aby porovnanie
-ukázalo vplyv samotného fuzzy kontroléra (počtu a tvaru funkcií príslušnosti a počtu
-pravidiel), nie ladenia. Zosilnenie `Ku` sme raz doladili z počiatočnej hodnoty 0,08
-na hodnotu v tabuľke tak, aby sa všetky štyri kontroléry ustálili do 150 s.
+Zosilnenia sú pre všetky kontroléry rovnaké, aby sme porovnávali len samotné fuzzy kontroléry.
+`Ku` sme raz doladili z počiatočnej hodnoty 0,08 na hodnotu v tabuľke, aby sa všetky kontroléry
+ustálili do 150 s.
 """
 
 Z3_RULES = """
 Kontroléry sú typu Mamdani (AND a implikácia minimum, OR a agregácia maximum, defuzzifikácia
-`centroid`). Funkcie príslušnosti sú rozložené rovnomerne na intervale $[-1, 1]$; trojuholníky
-siahajú po stredy susedov, gaussovské funkcie majú šírku zvolenú tak, že sa susedné pretínajú
-vo výške 0,5. Funkcie príslušnosti sa volajú `N`, `Z`, `P` (3 funkcie) a `NB`, `NS`, `Z`,
-`PS`, `PB` (5 funkcií).
+`centroid`). Funkcie príslušnosti sú rozložené rovnomerne na $[-1, 1]$, trojuholníky siahajú po
+stredy susedov a gaussovské funkcie sa so susedmi pretínajú vo výške 0,5. Pri troch funkciách
+sa volajú `N`, `Z`, `P`, pri piatich `NB`, `NS`, `Z`, `PS`, `PB`.
 
-**Báza pravidiel.** Každej vstupnej funkcii príslušnosti priradíme celočíselný index so znamienkom
-(pre 3 funkcie $-1, 0, 1$, pre 5 funkcií $-2, \\dots, 2$). Výstupná funkcia pravidla má index
+Pravidlá sme vytvorili z indexov funkcií ($-1, 0, 1$ alebo $-2, \\dots, 2$). Výstup pravidla
+má index
 
-$$i_{du} = \\operatorname{clamp}(i_e + i_{de},\\ -2,\\ 2),$$
+$$i_{du} = \\operatorname{clamp}(i_e + i_{de},\\ -2,\\ 2).$$
 
-čo zodpovedá funkciám `NB`, `NS`, `Z`, `PS`, `PB`. Pravidlá sú spojené operátorom AND
-a majú váhu 1. Báza je teda symetrická a zosilňuje zásah vtedy, keď sa odchýlka aj jej zmena
-zhodne vychyľujú na tú istú stranu.
+Všetky pravidlá používajú AND a majú váhu 1. Báza je symetrická a zásah zosilní, keď sa
+odchýlka aj jej zmena vychyľujú na tú istú stranu.
 """
 
 Z3_CTRL = """
-Kontrolér `<<id>>` má pre `e` <<e>> príslušnosti, pre `de` <<de>> a pre `du` <<du>>
-(`<<shape>>`) a <<rules>> pravidiel. Pri jednotkovom skoku dosiahol preregulovanie
-<<os>> a dobu regulácie <<ts>> s.
+Kontrolér `<<id>>` (<<e>> + <<de>> + <<du>> funkcií `<<shape>>`, <<rules>> pravidiel) mal pri skoku
+preregulovanie <<os>> % a dobu regulácie <<ts>> s.
 """
 
 Z3_COMPARE = """
-Všetky štyri kontroléry riadia proces bez trvalej regulačnej odchýlky (ustálená odchýlka je
-najviac <<sse>>) a ustália sa v rozmedzí <<tmin>> až <<tmax>> s. Rozdiely medzi nimi
-sú malé. Najrýchlejší je `<<fastest>>` (<<tfast>> s), ale s preregulovaním <<osfast>> %.
-Najrýchlejší prakticky bez preregulovania (pod <<noos>> %) je `<<fastNoOs>>` (<<tno>> s). Variant s 5 + 5 funkciami
-príslušnosti a 25 pravidlami nie je v tomto návrhu rýchlejší než variant s 3 + 3 funkciami a 9 pravidlami
-(doby regulácie <<tB1>> a <<tB2>> s oproti <<tA1>> a <<tA2>> s). Gaussovské funkcie majú pri rovnakom počte
-funkcií kratšiu dobu regulácie než trojuholníkové; pri `A_gauss` je to za cenu preregulovania <<osA>> %.
+Všetky štyri kontroléry riadia proces bez trvalej odchýlky (pod <<sse>>) a ustália sa za <<tmin>>
+až <<tmax>> s. Najrýchlejší je `<<fastest>>` (<<tfast>> s) s preregulovaním <<osfast>> %,
+najrýchlejší prakticky bez preregulovania (pod <<noos>> %) je `<<fastNoOs>>` (<<tno>> s).
+Kontroléry s 5 + 5 funkciami a 25 pravidlami neboli rýchlejšie než kontroléry s 3 + 3 funkciami
+a 9 pravidlami (<<tB1>> a <<tB2>> s oproti <<tA1>> a <<tA2>> s). Gaussovské funkcie dali pri
+rovnakom počte funkcií kratšiu dobu regulácie než trojuholníkové.
 """
 
 Z3_CONCLUSION = """
-Navrhli sme fuzzy regulačnú slučku pre proces $P(s) = 2{,}3/(37s+1)$ a porovnali štyri
-kontroléry (3 + 3 a 5 + 5 funkcií príslušnosti, `trimf` a `gaussmf`) pri rovnakých zosilneniach
-`Ke` = <<Ke>>, `Kde` = <<Kde>>, `Ku` = <<Ku>>. Výstup kontroléra je prírastok akčného zásahu,
-ktorý sa integruje, inak by na procese prvého rádu zostala regulačná odchýlka. Všetky kontroléry
-ustália výstup na žiadanej hodnote; doba regulácie je <<tmin>> až <<tmax>> s a preregulovanie
-najviac <<osmax>> %. Ak rozhoduje doba regulácie, je najlepší `<<fastest>>` (<<tfast>> s,
-preregulovanie <<osfast>> %). Ak sa vyžaduje regulácia prakticky bez preregulovania (pod <<noos>> %), je najlepší
-`<<fastNoOs>>` (<<tno>> s).
+Navrhli sme fuzzy regulačnú slučku pre proces $P(s) = 2{,}3/(37s+1)$ a porovnali štyri kontroléry
+pri rovnakých zosilneniach `Ke` = <<Ke>>, `Kde` = <<Kde>> a `Ku` = <<Ku>>. Všetky ustálili výstup
+na žiadanej hodnote za <<tmin>> až <<tmax>> s a preregulovanie bolo najviac <<osmax>> %. Ak rozhoduje
+doba regulácie, najlepší je `<<fastest>>` (<<tfast>> s, preregulovanie <<osfast>> %). Ak chceme
+reguláciu prakticky bez preregulovania (pod <<noos>> %), najlepší je `<<fastNoOs>>` (<<tno>> s).
 """
 
+SSE_LIMIT = 0.001               # steady-state errors below this are shown as "< 0,001"
 
-def fmt_os(x, with_unit=False):
-    """Overshoot [%]: 2 decimals; tiny non-zero values in scientific notation."""
-    x = float(x)
-    unit = " %" if with_unit else ""
-    if 0 < x < 0.005:
-        return f"{fmt_sci(x, 2)}{unit} (prakticky 0)" if with_unit else fmt_sci(x, 2)
-    return fmtf(x, 2) + unit
+
+def fmt_sse(x):
+    """Steady-state error: exact zero as 0, tiny values as '< 0,001'."""
+    x = abs(float(x))
+    if x == 0:
+        return "0"
+    return f"< {fmt(SSE_LIMIT)}" if x < SSE_LIMIT else fmtf(x, 3)
 
 
 def nfun(n):
@@ -727,6 +657,7 @@ def build_z3():
     no_os = [r for r in res if r["overshootPct"] < NO_OVERSHOOT_PCT]
     fast_no = min(no_os, key=lambda r: r["settlingTime"])
     sse = max(abs(r["steadyStateError"]) for r in res)
+    assert sse < SSE_LIMIT, "ustálená odchýlka nie je pod limitom uvedeným v texte"
     assert by["A_gauss"]["settlingTime"] < by["A_tri"]["settlingTime"] and \
         by["B_gauss"]["settlingTime"] < by["B_tri"]["settlingTime"], "gauss nie je rýchlejší"
     assert min(by["A_tri"]["settlingTime"], by["A_gauss"]["settlingTime"]) < \
@@ -761,8 +692,8 @@ def build_z3():
     for r in res:
         cid = r["id"]
         d.h(3, f"Kontrolér `{cid}`")
-        d.add(fill(Z3_CTRL, id=cid, e=nfun(r["eMFs"]), de=r["deMFs"], du=r["duMFs"], shape=r["shape"],
-                   rules=r["rules"], os=fmt_os(r["overshootPct"], with_unit=True), ts=fmtf(r["settlingTime"])))
+        d.add(fill(Z3_CTRL, id=cid, e=r["eMFs"], de=r["deMFs"], du=r["duMFs"], shape=r["shape"],
+                   rules=r["rules"], os=fmtf(r["overshootPct"]), ts=fmtf(r["settlingTime"])))
         is_b = cid == "B_tri"
         d.fig(f"{cid}_mf.png", f"Funkcie príslušnosti kontroléra `{cid}` (`e`, `de`, `du`)",
               gui=[gui_b["fis"], gui_b["e"], gui_b["de"], gui_b["du"]] if is_b else [])
@@ -776,18 +707,17 @@ def build_z3():
     d.h(2, "Porovnanie kontrolérov")
     d.table("Kvalita regulácie (jednotkový skok, pásmo ±2 %).",
             ["Kontrolér", "Preregulovanie [%]", "Doba regulácie [s]", "Ustálená odchýlka"],
-            [[f"`{r['id']}`", fmt_os(r["overshootPct"]), fmtf(r["settlingTime"]), fmt_sci(r["steadyStateError"], 2)
-              if r["steadyStateError"] else "0"] for r in res])
-    d.add("Preregulovanie je $\\max(0,\\ \\max y - 1)\\cdot 100$ %. Doba regulácie je posledný "
-          "okamih, v ktorom je $|y-1| > 0{,}02$; potom už výstup zostáva v pásme ±2 %.")
+            [[f"`{r['id']}`", fmtf(r["overshootPct"]), fmtf(r["settlingTime"]), fmt_sse(r["steadyStateError"])]
+             for r in res])
+    d.add("Preregulovanie je $\\max(0,\\ \\max y - 1)\\cdot 100$ % a doba regulácie je posledný "
+          "okamih, keď je $|y-1| > 0{,}02$.")
     d.fig("compare_response.png", "Priebehy výstupu všetkých štyroch kontrolérov a žiadaná hodnota")
     d.fig("compare_u.png", "Akčné zásahy všetkých štyroch kontrolérov")
-    d.add(fill(Z3_COMPARE, sse=fmt_sci(sse, 2), tmin=fmtf(tmin), tmax=fmtf(tmax), fastest=fastest["id"],
+    d.add(fill(Z3_COMPARE, sse=fmt(SSE_LIMIT), tmin=fmtf(tmin), tmax=fmtf(tmax), fastest=fastest["id"],
                tfast=fmtf(fastest["settlingTime"]), osfast=fmtf(fastest["overshootPct"]),
                fastNoOs=fast_no["id"], tno=fmtf(fast_no["settlingTime"]), noos=fmt(NO_OVERSHOOT_PCT),
                tB1=fmtf(by["B_tri"]["settlingTime"]), tB2=fmtf(by["B_gauss"]["settlingTime"]),
-               tA1=fmtf(by["A_tri"]["settlingTime"]), tA2=fmtf(by["A_gauss"]["settlingTime"]),
-               osA=fmtf(by["A_gauss"]["overshootPct"])))
+               tA1=fmtf(by["A_tri"]["settlingTime"]), tA2=fmtf(by["A_gauss"]["settlingTime"])))
 
     d.h(2, "Záver")
     d.add(fill(Z3_CONCLUSION, Ke=fmt(gains["Ke"]), Kde=fmt(gains["Kde"]), Ku=fmt(gains["Ku"]),
@@ -795,12 +725,7 @@ def build_z3():
                fastest=fastest["id"], tfast=fmtf(fastest["settlingTime"]), osfast=fmtf(fastest["overshootPct"]),
                fastNoOs=fast_no["id"], tno=fmtf(fast_no["settlingTime"]), noos=fmt(NO_OVERSHOOT_PCT)))
 
-    d.appendix("Súčasťou odovzdania sú tieto súbory (cesty sú relatívne ku koreňu projektu).", [
-        ("Skripty a funkcie MATLAB, model Simulink", listing(d, ["*.m", "*.slx"])),
-        ("Testy", listing(d, ["tests/*.m"])),
-        ("Fuzzy kontroléry", listing(d, ["out/*.fis"])),
-        ("Tabuľky", listing(d, ["out/*.csv"])),
-    ], simulink=True)
+    d.appendix(listing(d, ["*.m", "*.slx"]), simulink=True)
     return d.write("Zadanie_3_Hantak.md"), d
 
 
@@ -809,117 +734,96 @@ def build_z3():
 # ==========================================================================
 
 Z1_INTRO = """
-Úlohou je pre zvolený proces vytvoriť „optimálny“ fuzzy model a otestovať ho pri rôznej
-voľbe (a) funkcií príslušnosti a ich počtu, (b) rozsahov vstupných a výstupných
-premenných, (c) počtu a podoby pravidiel a (d) defuzzifikačnej metódy. Z otestovaných
-variantov treba vybrať ten „optimálny“. Zvolili sme proces práčky s dvoma vstupmi
-(hmotnosť bielizne $M$, zašpinenie $ZB$) a jedným výstupom (čas prania $CP$).
+Úlohou bolo vytvoriť „optimálny“ fuzzy model zvoleného procesu a otestovať ho pri rôznych
+(a) funkciách príslušnosti a ich počte, (b) rozsahoch premenných, (c) pravidlách a
+(d) defuzzifikačných metódach. Vybrali sme si práčku so vstupmi hmotnosť bielizne $M$
+a zašpinenie $ZB$ a výstupom čas prania $CP$.
 """
 
 Z1_PROCESS = """
-Model je typu Mamdani. Základná verzia má pre každú premennú tri trojuholníkové funkcie príslušnosti
-(`trimf`), 9 pravidiel a ťažiskovú defuzzifikáciu `centroid`. Operátor AND je realizovaný minimom, OR
-maximom, agregácia maximom. **Implikácia je súčin (`prod`)**, nie minimum, a týka sa všetkých
-variantov. Dôvod: pri implikácii `min` sú krajné funkcie príslušnosti výstupu polovičné
-trojuholníky, ktoré rozsah premennej odreže, a ťažisko orezanej plochy sa potom pri zmene
-úrovne orezania posúva. Výsledný čas prania nebol monotónny voči hmotnosti (pri najmenšom
-zašpinení najprv vzrástol a potom klesol), čo nezodpovedá procesu. Pri implikácii `prod` sa výstupná
-plocha iba škáluje a tento problém zmizne.
+V MATLABe sme si vytvorili fuzzy model typu Mamdani. Základná verzia má tri funkcie `trimf`
+na premennú, 9 pravidiel a defuzzifikáciu `centroid` (AND minimum, OR a agregácia maximum). Implikáciu
+sme vo všetkých variantoch zmenili z minima na súčin (`prod`), ktorý plochu výstupu len škáluje.
+Pri minime sa posúvalo ťažisko orezaných krajných funkcií výstupu a čas prania pri najmenšom
+zašpinení s rastúcou hmotnosťou najprv stúpol a potom klesol.
 
-Pravidlá vychádzajú z indexov funkcií príslušnosti: pre hmotnosť $i$ a zašpinenie $j$
-(počítané od 0 v poradí od najmenšej hodnoty) je index výstupu $\\operatorname{round}(0{,}4\\,i + 0{,}6\\,j)$.
-Zašpinenie má teda väčšiu váhu než hmotnosť.
+Výstup pravidla má index $\\operatorname{round}(0{,}4\\,i + 0{,}6\\,j)$, kde $i$ a $j$ sú indexy
+funkcií hmotnosti a zašpinenia (od 0, od najmenšej hodnoty), takže zašpinenie má väčšiu váhu.
 """
 
 Z1_REF = """
-Aby sme mohli o „optimálnom“ modeli vôbec rozhodnúť, potrebujeme mieru kvality. Žiadne namerané
-údaje o praní nemáme, preto sme si zvolili vlastnú referenciu, ktorá slúži len ako meradlo:
+Namerané údaje o praní nemáme, preto sme si zvolili vlastnú referenciu:
 
 $$CP_{ref} = 20 + 100\\,(0{,}4\\,m + 0{,}6\\,z),\\qquad m = \\frac{M - 1}{7},\\quad z = \\frac{ZB - 20}{80}.$$
 
-Ide o vlastný odhad autora (zvolená expertná závislosť, nie meranie): čas prania rastie
-s hmotnosťou aj so zašpinením, pričom zašpinenie má väčší vplyv. Modely porovnávame s referenciou
-na sieti 5 × 5 bodov rovnomerne rozložených po menovitých rozsahoch vstupov a hodnotíme RMSE a
-maximálnu chybu. Pojem „optimálny“ tu teda znamená **najnižšie RMSE voči tejto referencii medzi
-modelmi, ktorých výstup je monotónny** (neklesá s hmotnosťou ani so zašpinením, tolerancia
-$10^{-6}$). Pre pranie je monotónnosť nutná podmienka: viac bielizne alebo špinavšia bielizeň
-nemá skrátiť čas prania.
+Je to náš vlastný odhad, v ktorom čas prania rastie s hmotnosťou aj so zašpinením a zašpinenie
+má väčší vplyv. Modely sme s ňou porovnali na sieti 5 × 5 bodov v menovitých rozsahoch vstupov
+a počítali RMSE a maximálnu chybu. Čas prania nesmie klesnúť, keď pridáme bielizeň alebo keď je
+bielizeň špinavšia, a model, ktorý to spĺňa, nazývame monotónny. Za „optimálny“ berieme monotónny model
+s najnižším RMSE.
 """
 
 Z1_BASE = """
-Základný model zodpovedá popisu vyššie. Premenné `M`, `ZB` a `CP` majú tieto funkcie
-príslušnosti a rozsahy:
+Funkcie príslušnosti základného modelu vyzerajú nasledovne:
 """
 
 Z1_FAM_A = """
-Najprv meníme tvar a počet funkcií príslušnosti pri rovnakých rozsahoch, pravidlách a
-defuzzifikácii: `gaussmf` s tromi funkciami, `trapmf` s tromi funkciami a `trimf` s piatimi
-funkciami (25 pravidiel; k trom základným pribudnú krajné `velmi_*`).
+Najprv sme skúšali iné funkcie príslušnosti: tri `gaussmf`, tri `trapmf` a päť `trimf`
+(25 pravidiel, pribudli krajné `velmi_*`). Ostatné nastavenia zostali ako v základnom modeli.
 """
 
 Z1_FAM_B = """
-Ďalej zmeníme rozsahy premenných. Pôvodné (menovité) rozsahy sú $M \\in [<<m0>>, <<m1>>]$ kg,
-$ZB \\in [<<z0>>, <<z1>>]$ %, $CP \\in [<<c0>>, <<c1>>]$ min. V rozšírenom variante sú
-$M \\in [<<wm0>>, <<wm1>>]$ kg, $ZB \\in [<<wz0>>, <<wz1>>]$ %, $CP \\in [<<wc0>>, <<wc1>>]$ min. Funkcie príslušnosti sa
-prispôsobia novým rozsahom, testovacie body zostávajú v menovitých rozsahoch.
+Potom sme rozšírili rozsahy z $M \\in [<<m0>>, <<m1>>]$ kg, $ZB \\in [<<z0>>, <<z1>>]$ %,
+$CP \\in [<<c0>>, <<c1>>]$ min na $M \\in [<<wm0>>, <<wm1>>]$ kg, $ZB \\in [<<wz0>>, <<wz1>>]$ %,
+$CP \\in [<<wc0>>, <<wc1>>]$ min. Funkcie príslušnosti sme roztiahli, testovacie body zostali
+v menovitých rozsahoch.
 """
 
 Z1_FAM_C = """
-Tretia skupina mení počet pravidiel pri troch trojuholníkových funkciách príslušnosti na premennú. Úplná báza má
-9 pravidiel (základný model). Zredukovaná báza má <<nred>> pravidiel:
+Pri troch funkciách `trimf` sme potom zmenšili bázu pravidiel. Zredukovaná báza má <<nred>> pravidiel:
 
 <<redrules>>
 
-Minimálna báza má <<nmin>> pravidlá, ktoré opisujú len závislosť od zašpinenia:
+Minimálna báza má <<nmin>> pravidlá a závisí len od zašpinenia:
 
 <<minrules>>
 """
 
 Z1_FAM_D = """
-Nakoniec meníme defuzzifikačnú metódu pri základnom modeli: `centroid` (základ), `bisector`
-(hodnota, ktorá delí plochu pod agregovanou funkciou na dve rovnaké časti), `mom`, `som` a `lom` (stred, najmenšia a najväčšia hodnota z
-množiny, na ktorej agregovaná funkcia dosahuje maximum). Metódy `mom`, `som` a `lom` dávajú len hrubo stupňovitý výstup:
-<<steps>> Čas prania sa tak mení skokovo<<zero>>, preto tieto metódy nie sú vhodné
-pre plynulé riadenie, aj keď je ich výstup formálne monotónny. Obrázok ukazuje čas prania pozdĺž uhlopriečky od $(M, ZB) = (1\\ \\text{kg}, 20\\ \\%)$ po
-$(8\\ \\text{kg}, 100\\ \\%)$.
+Nakoniec sme menili defuzzifikáciu. Metóda `bisector` delí plochu pod agregovanou funkciou
+na dve rovnaké časti, `mom`, `som` a `lom` berú stred, najmenšiu a najväčšiu hodnotu tam, kde
+má agregovaná funkcia maximum. Tieto tri dávajú len niekoľko hodnôt: <<steps>> Čas prania sa mení
+po skokoch<<zero>>, takže na plynulé riadenie sa nehodia, aj keď sú formálne monotónne. Na obrázku
+je čas prania pozdĺž uhlopriečky od $(1\\ \\text{kg}, 20\\ \\%)$ po $(8\\ \\text{kg}, 100\\ \\%)$.
 """
 
 Z1_SUMMARY = """
-Súhrn všetkých variantov je v tabuľke a v stĺpcovom grafe. Najnižšie RMSE spomedzi všetkých
-variantov (aj nemonotónnych) má `<<allbest>>` (<<allrmse>> min). Monotónne nie sú dva varianty:
-<<nonmono>>
+Najnižšie RMSE zo všetkých variantov má `<<allbest>>` (<<allrmse>> min). Nemonotónne sú dva
+varianty, <<nonmono>> <<nonmonoWhere>>
 
-<<nonmonoWhere>>
-
-Fyzikálne to znamená, že pri týchto modeloch by po pridaní bielizne alebo pri väčšom zašpinení
-práčka prala kratšie, a také správanie je neprijateľné. Preto ich nevyberáme<<hoci>>. Medzi monotónnymi variantmi je najlepší `<<best>>`.
+Takáto práčka by po pridaní bielizne alebo pri väčšom zašpinení prala kratšie, preto sme tieto
+varianty nevybrali<<hoci>>.
 """
 
 Z1_TESTPOINTS = """
-Pre päť pomenovaných testovacích bodov (malá a čistá, malá a špinavá, stredná, veľká a čistá,
-veľká a špinavá bielizeň) porovnávame výstup všetkých variantov s referenciou. Body ležia
-vo vnútri menovitých rozsahov.
+Varianty sme porovnali aj v piatich pomenovaných bodoch vnútri menovitých rozsahov:
 """
 
 Z1_SELECTED = """
-Ako „optimálny“ sme podľa uvedeného kritéria vybrali model `<<best>>` (<<nMF>> funkcií
-príslušnosti `<<shape>>` na každú premennú, <<nRules>> pravidiel, defuzzifikácia `<<defuzz>>`).
-Má najnižšie RMSE (<<rmse>> min) a maximálnu chybu <<maxerr>> min medzi všetkými monotónnymi
-variantmi, pričom základný model má RMSE <<brmse>> min. Dôvodom je jemnejšie delenie vstupov a výstupu na <<nMF>>
-funkcií príslušnosti, vďaka ktorému sa výstup viac priblíži lineárnej referencii.
+Ako „optimálny“ sme vybrali `<<best>>` (<<nMF>> funkcií `<<shape>>` na premennú, <<nRules>>
+pravidiel, `<<defuzz>>`). Spomedzi monotónnych variantov má najnižšie RMSE (<<rmse>> min) aj
+maximálnu chybu (<<maxerr>> min), základný model mal RMSE <<brmse>> min. Pomohlo jemnejšie
+delenie na <<nMF>> funkcií, s ktorým sa výstup viac priblíži lineárnej referencii.
 """
 
 Z1_CONCLUSION = """
-Vytvorili sme a otestovali fuzzy model práčky (vstupy $M$, $ZB$, výstup $CP$) v <<count>>
-variantoch: pri zmene tvaru a počtu funkcií príslušnosti, rozsahov, počtu pravidiel a
-defuzzifikačnej metódy. Vybraný „optimálny“ model je `<<best>>` s RMSE <<rmse>> min a
-maximálnou chybou <<maxerr>> min voči vlastnej referencii $CP_{ref}$ (referencia je odhad autora,
-nie meranie). Chyba je stále pomerne veľká, pretože ťažisková defuzzifikácia nedosiahne krajné hodnoty
-rozsahu výstupu a <<nMF>> funkcií príslušnosti lineárnu referenciu len aproximuje. Výber je preto
-relatívny: ide o najlepší z testovaných variantov, nie o absolútne optimum. Nemonotónne varianty (<<nonmono>>) sme vylúčili. Hrubo stupňovité výstupy
-metód `mom`, `som` a `lom` nie sú vhodné pre plynulé riadenie. Zníženie počtu
-pravidiel model nezlepšilo: zredukovaná báza má takmer rovnaké RMSE ako úplná, minimálna ho zhoršila
-na <<minrmse>> min.
+Vytvorili sme fuzzy model práčky a otestovali ho v <<count>> variantoch. Vybrali sme `<<best>>` s RMSE
+<<rmse>> min a maximálnou chybou <<maxerr>> min voči našej referencii, ktorá je len odhad.
+Chyba je stále dosť veľká, lebo `centroid` nedosiahne krajné hodnoty výstupu a <<nMF>> funkcií
+lineárnu referenciu len približuje, takže ide o najlepší z testovaných variantov. Nemonotónne
+varianty <<nonmono>> sme vylúčili a metódy `mom`, `som` a `lom` dávajú stupňovitý výstup
+nevhodný na plynulé riadenie.
+Zredukovaná báza pravidiel má takmer rovnaké RMSE ako úplná a minimálna ho zhoršila na <<minrmse>> min.
 """
 
 Z1_LABELS = {"nominal": "menovité", "wide": "rozšírené",
@@ -983,10 +887,10 @@ def build_z1():
     for var, kind in [(v, "vstup") for v in base_fis["inputs"]] + [(v, "výstup") for v in base_fis["outputs"]]:
         rows.append([f"`{var['Name']}`", desc[var["Name"]], kind, f"[{fmt(var['range'][0])}; {fmt(var['range'][1])}] {units[var['Name']]}",
                      ", ".join(f"`{m['name']}`" for m in var["mfs"])])
-    how = "Modely vytvára skript `buildWasher.m`"
+    how = "Modely zostavuje skript `buildWasher.m`"
     if d.has_gui("gui_fis.png"):
-        how += (" a nastavenie vybraného modelu sme overili v aplikácii Fuzzy Logic Designer "
-                "(obr. {{fig:gui_fis}} v časti Vybraný model)")
+        how += (" a nastavenie vybraného modelu sme skontrolovali v aplikácii Fuzzy Logic Designer "
+                "(obr. {{fig:gui_fis}})")
     d.add(how + ".")
     d.table("Premenné základného modelu.", ["Premenná", "Význam", "Typ", "Rozsah", "Funkcie príslušnosti"], rows,
             align=["l", "l", "l", "l", "l"])
@@ -994,7 +898,7 @@ def build_z1():
     # ---- reference
     d.h(2, "Referencia a kritérium výberu")
     d.add(Z1_REF)
-    d.fig("reference_surface.png", "Referenčná závislosť $CP_{ref}(M, ZB)$ (vlastný odhad autora)")
+    d.fig("reference_surface.png", "Referenčná závislosť $CP_{ref}(M, ZB)$ (náš vlastný odhad)")
 
     # ---- baseline
     d.h(2, "Základný model")
@@ -1002,10 +906,12 @@ def build_z1():
     d.fig("baseline_mf_M.png", "Funkcie príslušnosti vstupu `M` (základný model)")
     d.fig("baseline_mf_ZB.png", "Funkcie príslušnosti vstupu `ZB` (základný model)")
     d.fig("baseline_mf_CP.png", "Funkcie príslušnosti výstupu `CP` (základný model)")
+    d.add("Pravidlá a plocha výstupu:")
     d.csv_table("Báza pravidiel základného modelu (riadky: hmotnosť `M`, stĺpce: zašpinenie `ZB`, bunky: čas prania `CP`).", "baseline_rules.csv", first_header="M / ZB")
     d.fig("baseline_surface.png", "Plocha výstupu (vstupno-výstupná závislosť) základného modelu")
-    d.add(f"Základný model má RMSE {fmtf(b['rmse'])} min a maximálnu chybu {fmtf(b['maxErr'])} min voči referencii; "
-          f"jeho výstup je monotónny.")
+    assert b["monotone"], "text tvrdí, že základný model je monotónny"
+    d.add(f"Základný model mal voči referencii RMSE {fmtf(b['rmse'])} min a maximálnu chybu "
+          f"{fmtf(b['maxErr'])} min a jeho výstup je monotónny.")
 
     def fam_table(caption, family):
         rows = []
@@ -1024,10 +930,7 @@ def build_z1():
     fam_table("Varianty a): zmena funkcií príslušnosti (prvý riadok je základný model).", "mf")
     for vid, name in [("mf_gauss3", "gaussovské funkcie, 3 na premennú"), ("mf_trap3", "lichobežníkové funkcie, 3 na premennú"),
                       ("mf_tri5", "trojuholníkové funkcie, 5 na premennú")]:
-        d.fig(f"{vid}_surface.png", f"Plocha výstupu (vstupno-výstupná závislosť) variantu `{vid}` ({name})")
-    gauss = by["mf_gauss3"]
-    if not gauss["monotone"]:
-        d.add("Variant `mf_gauss3` má síce takmer rovnaké RMSE ako základný model, ale nie je monotónny (podrobnosti sú v súhrne nižšie).")
+        d.fig(f"{vid}_surface.png", f"Plocha výstupu variantu `{vid}` ({name})")
 
     # ---- (b)
     d.h(3, "b) Rozsahy premenných")
@@ -1040,9 +943,9 @@ def build_z1():
                wz0=fmt(wi[1]["range"][0]), wz1=fmt(wi[1]["range"][1]),
                wc0=fmt(wide_fis["outputs"][0]["range"][0]), wc1=fmt(wide_fis["outputs"][0]["range"][1])))
     fam_table("Variant b): rozšírené rozsahy (prvý riadok je základný model).", "range")
-    d.fig("range_wide_surface.png", "Plocha výstupu (vstupno-výstupná závislosť) variantu `range_wide` (rozšírené rozsahy)")
+    d.fig("range_wide_surface.png", "Plocha výstupu variantu `range_wide` (rozšírené rozsahy)")
     if not by["range_wide"]["monotone"]:
-        d.add("Rozšírenie rozsahov zhoršilo RMSE a výstup variantu `range_wide` už nie je monotónny (podrobnosti sú v súhrne nižšie).")
+        d.add("S rozšírenými rozsahmi sa RMSE zhoršilo a výstup prestal byť monotónny.")
 
     # ---- (c)
     d.h(3, "c) Počet a podoba pravidiel")
@@ -1052,29 +955,36 @@ def build_z1():
                redrules="\n".join(f"{i}. {mamdani_rule_text(red, r)}" for i, r in enumerate(red["rules"], 1)),
                minrules="\n".join(f"{i}. {mamdani_rule_text(mini, r)}" for i, r in enumerate(mini["rules"], 1))))
     fam_table("Varianty c): zmena počtu pravidiel (prvý riadok je základný model).", "rules")
-    d.fig("rules_reduced_surface.png", "Plocha výstupu (vstupno-výstupná závislosť) variantu `rules_reduced`")
-    d.fig("rules_minimal_surface.png", "Plocha výstupu (vstupno-výstupná závislosť) variantu `rules_minimal`")
+    d.fig("rules_reduced_surface.png", "Plocha výstupu variantu `rules_reduced`")
+    d.fig("rules_minimal_surface.png", "Plocha výstupu variantu `rules_minimal`")
 
     # ---- (d)
     d.h(3, "d) Defuzzifikačná metóda")
-    steps = []
+    # Distinct output values per method; methods with identical value sets share one clause.
+    groups = []                                 # [([methods], vals)]
     lowest = None
     for m in ("mom", "som", "lom"):
         g = read_csv(d.out_dir / f"defuzz_{m}_grid.csv")
         vals = sorted({round(float(x["cpFis"]), 3) for x in g})
         lowest = vals[0] if lowest is None else min(lowest, vals[0])
         if m == "mom":
-            side = len({x["M"] for x in g})
-            lead = f"na sieti {side} × {len({x['ZB'] for x in g})} bodov nadobúda `{m}` iba"
+            grid = f"{len({x['M'] for x in g})} × {len({x['ZB'] for x in g})}"
+        if groups and groups[-1][1] == vals:
+            groups[-1][0].append(m)
         else:
-            lead = f"`{m}` nadobúda iba"
-        steps.append(f"{lead} {len(vals)} {'rôzne hodnoty' if len(vals) < 5 else 'rôznych hodnôt'} ({', '.join(fmt(v) for v in vals)} min)")
-    zero = " (pri malej a čistej bielizni vychádza dokonca 0 min)" if lowest == 0 else ""
-    d.add(fill(Z1_FAM_D, steps="; ".join(steps) + ".", zero=zero))
+            groups.append(([m], vals))
+    steps = []
+    for i, (ms, vals) in enumerate(groups):
+        names = join_and(f"`{m}`" for m in ms)
+        count = f"{len(vals)} {'rôzne hodnoty' if len(vals) < 5 else 'rôznych hodnôt'}"
+        lead = f"na sieti {grid} bodov má {names} iba" if i == 0 else f"{names} {'má' if len(ms) == 1 else 'majú'} iba"
+        steps.append(f"{lead} {count} ({', '.join(fmt(v) for v in vals)} min)")
+    zero = " (pri malej a čistej bielizni dokonca 0 min)" if lowest == 0 else ""
+    d.add(fill(Z1_FAM_D, steps=join_and(steps) + ".", zero=zero))
     fam_table("Varianty d): zmena defuzzifikácie (prvý riadok je základný model).", "defuzz")
     d.fig("compare_defuzz.png", "Čas prania pozdĺž uhlopriečky pre päť defuzzifikačných metód")
     for m in ("bisector", "mom", "som", "lom"):
-        d.fig(f"defuzz_{m}_surface.png", f"Plocha výstupu (vstupno-výstupná závislosť) variantu `defuzz_{m}`")
+        d.fig(f"defuzz_{m}_surface.png", f"Plocha výstupu variantu `defuzz_{m}`")
 
     # ---- summary
     d.h(2, "Súhrn výsledkov")
@@ -1094,11 +1004,11 @@ def build_z1():
                hoci=(", hoci " + join_and(f"`{c}`" for c in comparable)
                      + (" má" if len(comparable) == 1 else " majú")
                      + " chybu porovnateľnú so základným modelom") if comparable else "",
-               nonmonoWhere="V týchto modeloch výstup niekde klesá, hoci vstup rastie:\n\n" + "\n".join(where)
+               nonmonoWhere="Výstup v nich niekde klesá, hoci vstup rastie:\n\n" + "\n".join(where)
                if where else "", best=best_id))
     d.add(Z1_TESTPOINTS)
     header = ["Variant"] + [f"`{r['name']}` (M = {fmt(r['M'])}, ZB = {fmt(r['ZB'])})" for r in tp]
-    rows = [["**referencia**"] + [fmtf(r["cpRef"]) for r in tp]]
+    rows = [["referencia"] + [fmtf(r["cpRef"]) for r in tp]]
     for r in res:
         rows.append([f"`{r['id']}`"] + [fmtf(t[r["id"]]) for t in tp])
     d.table("Testovacie body: čas prania $CP$ [min] podľa referencie a jednotlivých variantov.", header, rows)
@@ -1111,11 +1021,11 @@ def build_z1():
     pt = next(r for r in read_csv(d.out_dir / f"{best_id}_grid.csv")
               if float(r["M"]) == ri_m and float(r["ZB"]) == ri_z)
     if d.has_gui("gui_ruleview.png"):
-        check = (f"Výber sme overili aj graficky v zobrazení Rule Inference (obr. {{{{fig:ruleview}}}}): pre zadané vstupy "
-                 f"vidno, ktoré pravidlá sa aktivujú a ako z nich vzniká výstup, a plocha výstupu (obr. {{{{fig:surface}}}}) "
-                 f"potvrdzuje, že čas prania rastie s hmotnosťou aj so zašpinením.")
+        check = ("Výber sme overili aj graficky v zobrazení Rule Inference (obr. {{fig:ruleview}}), kde vidno, "
+                 "ktoré pravidlá sa pri zadaných vstupoch aktivujú a ako z nich vznikne výstup. Plocha výstupu "
+                 "(obr. {{fig:surface}}) ukazuje, že čas prania rastie s hmotnosťou aj so zašpinením.")
     else:
-        check = ("Plocha výstupu (obr. {{fig:surface}}) potvrdzuje, že čas prania rastie "
+        check = ("Plocha výstupu (obr. {{fig:surface}}) ukazuje, že čas prania rastie "
                  "s hmotnosťou aj so zašpinením.")
     d.add(check)
     G = lambda n, c: [(n, c)]
@@ -1134,7 +1044,7 @@ def build_z1():
         "gui_ruleview.png",
         f"Rule Inference: vybraný model pri $M = {mfmt(ri_m)}$ kg, $ZB = {mfmt(ri_z)}$ % "
         f"(výstup $CP = {mfmt(float(pt['cpFis']))}$ min, referencia {fmt(pt['cpRef'])} min)"))
-    d.fig(f"{best_id}_surface.png", "Plocha výstupu (vstupno-výstupná závislosť) vybraného modelu", label="surface",
+    d.fig(f"{best_id}_surface.png", "Plocha výstupu vybraného modelu", label="surface",
           gui=G("gui_surface.png", "Control Surface: vybraný model"))
 
     d.h(2, "Záver")
@@ -1142,12 +1052,7 @@ def build_z1():
                nonmono=" a ".join(f"`{r['id']}`" for r in nonmono),
                nMF=best["nMF"], minrmse=fmtf(by["rules_minimal"]["rmse"])))
 
-    d.appendix("Súčasťou odovzdania sú tieto súbory (cesty sú relatívne ku koreňu projektu).", [
-        ("Skripty a funkcie MATLAB", listing(d, ["*.m"])),
-        ("Testy", listing(d, ["tests/*.m"])),
-        ("Fuzzy modely", listing(d, ["out/*.fis"])),
-        ("Tabuľky", listing(d, ["out/*.csv", "out/best.txt"])),
-    ])
+    d.appendix(listing(d, ["*.m"]))
     return d.write("Zadanie_1_Hantak.md"), d
 
 

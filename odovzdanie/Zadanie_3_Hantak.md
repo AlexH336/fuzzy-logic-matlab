@@ -11,22 +11,19 @@
 
 ## Zadanie
 
-Úlohou je navrhnúť a v prostredí Matlab-Simulink odsimulovať riadenie zadaného procesu
-pomocou fuzzy kontroléra. Potrebujeme simulačnú schému s regulačnou slučkou a spätnou väzbou,
-fuzzy kontrolér s dvoma vstupmi (regulačná odchýlka $e = r - y$ a jej zmena $de$) a štyri
-rôzne kontroléry: s 3 + 3 funkciami príslušnosti vstupov a 5 funkciami výstupu a s 5 + 5
-funkciami príslušnosti vstupov a 5 funkciami výstupu, v tvaroch `trimf` alebo `gaussmf`.
-Kvalitu riadenia vyhodnotíme pomocou maximálneho preregulovania (%) a doby regulácie (s)
-a nakreslíme priebehy výstupu spolu so žiadanou hodnotou.
+Úlohou bolo v MATLABe a Simulinku odsimulovať riadenie procesu v uzavretej slučke fuzzy
+kontrolérom s dvoma vstupmi, odchýlkou $e = r - y$ a jej zmenou $de$. Porovnali sme štyri kontroléry
+s 3 + 3 alebo 5 + 5 funkciami príslušnosti vstupov a 5 funkciami výstupu, v tvare `trimf`
+alebo `gaussmf`, podľa maximálneho preregulovania (%) a doby regulácie (s).
 
 ## Riadený proces a regulačná slučka
 
 Riadený proces je systém prvého rádu
 
-$$P(s) = \frac{2{,}3}{37\,s + 1},$$
+$$P(s) = \frac{2{,}3}{37\,s + 1}$$
 
-teda so zosilnením $b = 2{,}3$ a časovou konštantou $a = 37$ s. Žiadanou hodnotou je jednotkový
-skok $r$ v čase $t = 0$.
+so zosilnením $b = 2{,}3$ a časovou konštantou $a = 37$ s. Žiadaná hodnota $r$ je jednotkový
+skok v čase $t = 0$.
 
 ![Obr. 1: Simulink: model regulačnej slučky s fuzzy kontrolérom](img/z3/gui_model.png)
 
@@ -36,20 +33,15 @@ skok $r$ v čase $t = 0$.
 
 *Obr. 2: Bloková schéma regulačnej slučky v Simulinku*
 
-Regulačná slučka je zostavená v Simulinku podľa obrázka. Odchýlka $e = r - y$ sa vynásobí
-zosilnením `Ke` a obmedzí na rozsah $[-1, 1]$. Jej zmenu $de$ získame filtrovanou deriváciou
-$s/(0{,}5\,s + 1)$, potom ju vynásobíme zosilnením `Kde` a tiež obmedzíme na $[-1, 1]$. Obe
-normované veličiny vstupujú do fuzzy kontroléra. Všetky premenné kontroléra (`e`, `de`, `du`)
-majú rozsah $[-1, 1]$.
+Slučku sme zostavili v Simulinku. Odchýlku $e$ násobíme zosilnením `Ke`, jej zmenu $de$
+dostaneme filtrovanou deriváciou $s/(0{,}5\,s + 1)$ a násobíme zosilnením `Kde`. Obe potom
+obmedzíme na $[-1, 1]$, čo je aj rozsah všetkých premenných kontroléra (`e`, `de`, `du`).
 
-**Prečo výstup kontroléra integrujeme.** Výstup fuzzy kontroléra nie je priamo akčný zásah $u$,
-ale jeho prírastok (rýchlosť zmeny) `du`, ktorý sa po vynásobení zosilnením `Ku` integruje:
-$u = \int Ku \cdot du\ dt$. Dôvod je v tom, že kontrolér závislý iba od $e$ a $de$ by
-na procese prvého rádu zanechal trvalú regulačnú odchýlku. V ustálenom stave je $de = 0$
-a symetrická báza pravidiel dáva pri $e = 0$ nulový výstup. Aby sa však výstup procesu ustálil
-na hodnote $y = 1$, treba trvalo nenulový zásah $u = 1/2{,}3 \approx 0{,}43$, a ten by pri $e = 0$
-kontrolér nevedel vytvoriť. S integrátorom sa zásah $u$ mení dovtedy, kým
-je $e \neq 0$, takže v ustálenom stave platí $e = 0$ (štruktúra typu PI).
+Výstupom kontroléra je prírastok `du`, ktorý vynásobíme zosilnením `Ku` a integrujeme, až tak
+dostaneme akčný zásah $u = \int Ku \cdot du\ dt$. Bez integrátora by symetrická báza pravidiel
+pri $e = 0$ a $de = 0$ dala nulový zásah. Proces však na udržanie $y = 1$ potrebuje trvalý zásah
+$u = 1/2{,}3 \approx 0{,}43$, takže by zostala trvalá regulačná odchýlka. S integrátorom sa $u$
+mení, kým odchýlka neklesne na nulu (štruktúra typu PI).
 
 *Tab. 1: Zosilnenia použité pre všetky kontroléry.*
 
@@ -57,27 +49,24 @@ je $e \neq 0$, takže v ustálenom stave platí $e = 0$ (štruktúra typu PI).
 | :--- | ---: | ---: |
 | 1 | 20 | 0,2 |
 
-Zosilnenia `Ke`, `Kde` a `Ku` sú pre všetky štyri kontroléry rovnaké, aby porovnanie
-ukázalo vplyv samotného fuzzy kontroléra (počtu a tvaru funkcií príslušnosti a počtu
-pravidiel), nie ladenia. Zosilnenie `Ku` sme raz doladili z počiatočnej hodnoty 0,08
-na hodnotu v tabuľke tak, aby sa všetky štyri kontroléry ustálili do 150 s.
+Zosilnenia sú pre všetky kontroléry rovnaké, aby sme porovnávali len samotné fuzzy kontroléry.
+`Ku` sme raz doladili z počiatočnej hodnoty 0,08 na hodnotu v tabuľke, aby sa všetky kontroléry
+ustálili do 150 s.
 
 ## Návrh fuzzy kontrolérov
 
 Kontroléry sú typu Mamdani (AND a implikácia minimum, OR a agregácia maximum, defuzzifikácia
-`centroid`). Funkcie príslušnosti sú rozložené rovnomerne na intervale $[-1, 1]$; trojuholníky
-siahajú po stredy susedov, gaussovské funkcie majú šírku zvolenú tak, že sa susedné pretínajú
-vo výške 0,5. Funkcie príslušnosti sa volajú `N`, `Z`, `P` (3 funkcie) a `NB`, `NS`, `Z`,
-`PS`, `PB` (5 funkcií).
+`centroid`). Funkcie príslušnosti sú rozložené rovnomerne na $[-1, 1]$, trojuholníky siahajú po
+stredy susedov a gaussovské funkcie sa so susedmi pretínajú vo výške 0,5. Pri troch funkciách
+sa volajú `N`, `Z`, `P`, pri piatich `NB`, `NS`, `Z`, `PS`, `PB`.
 
-**Báza pravidiel.** Každej vstupnej funkcii príslušnosti priradíme celočíselný index so znamienkom
-(pre 3 funkcie $-1, 0, 1$, pre 5 funkcií $-2, \dots, 2$). Výstupná funkcia pravidla má index
+Pravidlá sme vytvorili z indexov funkcií ($-1, 0, 1$ alebo $-2, \dots, 2$). Výstup pravidla
+má index
 
-$$i_{du} = \operatorname{clamp}(i_e + i_{de},\ -2,\ 2),$$
+$$i_{du} = \operatorname{clamp}(i_e + i_{de},\ -2,\ 2).$$
 
-čo zodpovedá funkciám `NB`, `NS`, `Z`, `PS`, `PB`. Pravidlá sú spojené operátorom AND
-a majú váhu 1. Báza je teda symetrická a zosilňuje zásah vtedy, keď sa odchýlka aj jej zmena
-zhodne vychyľujú na tú istú stranu.
+Všetky pravidlá používajú AND a majú váhu 1. Báza je symetrická a zásah zosilní, keď sa
+odchýlka aj jej zmena vychyľujú na tú istú stranu.
 
 *Tab. 2: Prehľad navrhnutých kontrolérov.*
 
@@ -90,9 +79,8 @@ zhodne vychyľujú na tú istú stranu.
 
 ### Kontrolér `A_tri`
 
-Kontrolér `A_tri` má pre `e` 3 funkcie príslušnosti, pre `de` 3 a pre `du` 5
-(`trimf`) a 9 pravidiel. Pri jednotkovom skoku dosiahol preregulovanie
-0,00 % a dobu regulácie 69,83 s.
+Kontrolér `A_tri` (3 + 3 + 5 funkcií `trimf`, 9 pravidiel) mal pri skoku
+preregulovanie 0,00 % a dobu regulácie 69,83 s.
 
 ![Obr. 3: Funkcie príslušnosti kontroléra `A_tri` (`e`, `de`, `du`)](img/z3/A_tri_mf.png)
 
@@ -102,9 +90,9 @@ Kontrolér `A_tri` má pre `e` 3 funkcie príslušnosti, pre `de` 3 a pre `du` 5
 
 | e / de | N | Z | P |
 | :--- | :---: | :---: | :---: |
-| **`N`** | `NB` | `NS` | `Z` |
-| **`Z`** | `NS` | `Z` | `PS` |
-| **`P`** | `Z` | `PS` | `PB` |
+| `N` | `NB` | `NS` | `Z` |
+| `Z` | `NS` | `Z` | `PS` |
+| `P` | `Z` | `PS` | `PB` |
 
 ![Obr. 4: Riadiaca plocha kontroléra `A_tri` (výstup `du` v závislosti od `e` a `de`)](img/z3/A_tri_surface.png)
 
@@ -116,9 +104,8 @@ Kontrolér `A_tri` má pre `e` 3 funkcie príslušnosti, pre `de` 3 a pre `du` 5
 
 ### Kontrolér `A_gauss`
 
-Kontrolér `A_gauss` má pre `e` 3 funkcie príslušnosti, pre `de` 3 a pre `du` 5
-(`gaussmf`) a 9 pravidiel. Pri jednotkovom skoku dosiahol preregulovanie
-0,97 % a dobu regulácie 62,25 s.
+Kontrolér `A_gauss` (3 + 3 + 5 funkcií `gaussmf`, 9 pravidiel) mal pri skoku
+preregulovanie 0,97 % a dobu regulácie 62,25 s.
 
 ![Obr. 6: Funkcie príslušnosti kontroléra `A_gauss` (`e`, `de`, `du`)](img/z3/A_gauss_mf.png)
 
@@ -128,9 +115,9 @@ Kontrolér `A_gauss` má pre `e` 3 funkcie príslušnosti, pre `de` 3 a pre `du`
 
 | e / de | N | Z | P |
 | :--- | :---: | :---: | :---: |
-| **`N`** | `NB` | `NS` | `Z` |
-| **`Z`** | `NS` | `Z` | `PS` |
-| **`P`** | `Z` | `PS` | `PB` |
+| `N` | `NB` | `NS` | `Z` |
+| `Z` | `NS` | `Z` | `PS` |
+| `P` | `Z` | `PS` | `PB` |
 
 ![Obr. 7: Riadiaca plocha kontroléra `A_gauss` (výstup `du` v závislosti od `e` a `de`)](img/z3/A_gauss_surface.png)
 
@@ -142,9 +129,8 @@ Kontrolér `A_gauss` má pre `e` 3 funkcie príslušnosti, pre `de` 3 a pre `du`
 
 ### Kontrolér `B_tri`
 
-Kontrolér `B_tri` má pre `e` 5 funkcií príslušnosti, pre `de` 5 a pre `du` 5
-(`trimf`) a 25 pravidiel. Pri jednotkovom skoku dosiahol preregulovanie
-0,00 % a dobu regulácie 75,73 s.
+Kontrolér `B_tri` (5 + 5 + 5 funkcií `trimf`, 25 pravidiel) mal pri skoku
+preregulovanie 0,00 % a dobu regulácie 75,73 s.
 
 ![Obr. 9: Fuzzy Logic Designer: kontrolér `B_tri` (vstupy `e`, `de`, výstup `du`)](img/z3/gui_fis.png)
 
@@ -174,11 +160,11 @@ Kontrolér `B_tri` má pre `e` 5 funkcií príslušnosti, pre `de` 5 a pre `du` 
 
 | e / de | NB | NS | Z | PS | PB |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`NB`** | `NB` | `NB` | `NB` | `NS` | `Z` |
-| **`NS`** | `NB` | `NB` | `NS` | `Z` | `PS` |
-| **`Z`** | `NB` | `NS` | `Z` | `PS` | `PB` |
-| **`PS`** | `NS` | `Z` | `PS` | `PB` | `PB` |
-| **`PB`** | `Z` | `PS` | `PB` | `PB` | `PB` |
+| `NB` | `NB` | `NB` | `NB` | `NS` | `Z` |
+| `NS` | `NB` | `NB` | `NS` | `Z` | `PS` |
+| `Z` | `NB` | `NS` | `Z` | `PS` | `PB` |
+| `PS` | `NS` | `Z` | `PS` | `PB` | `PB` |
+| `PB` | `Z` | `PS` | `PB` | `PB` | `PB` |
 
 ![Obr. 15: Riadiaca plocha kontroléra `B_tri` (výstup `du` v závislosti od `e` a `de`)](img/z3/B_tri_surface.png)
 
@@ -190,9 +176,8 @@ Kontrolér `B_tri` má pre `e` 5 funkcií príslušnosti, pre `de` 5 a pre `du` 
 
 ### Kontrolér `B_gauss`
 
-Kontrolér `B_gauss` má pre `e` 5 funkcií príslušnosti, pre `de` 5 a pre `du` 5
-(`gaussmf`) a 25 pravidiel. Pri jednotkovom skoku dosiahol preregulovanie
-4,1·10⁻⁴ % (prakticky 0) a dobu regulácie 72,43 s.
+Kontrolér `B_gauss` (5 + 5 + 5 funkcií `gaussmf`, 25 pravidiel) mal pri skoku
+preregulovanie 0,00 % a dobu regulácie 72,43 s.
 
 ![Obr. 17: Funkcie príslušnosti kontroléra `B_gauss` (`e`, `de`, `du`)](img/z3/B_gauss_mf.png)
 
@@ -202,11 +187,11 @@ Kontrolér `B_gauss` má pre `e` 5 funkcií príslušnosti, pre `de` 5 a pre `du
 
 | e / de | NB | NS | Z | PS | PB |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| **`NB`** | `NB` | `NB` | `NB` | `NS` | `Z` |
-| **`NS`** | `NB` | `NB` | `NS` | `Z` | `PS` |
-| **`Z`** | `NB` | `NS` | `Z` | `PS` | `PB` |
-| **`PS`** | `NS` | `Z` | `PS` | `PB` | `PB` |
-| **`PB`** | `Z` | `PS` | `PB` | `PB` | `PB` |
+| `NB` | `NB` | `NB` | `NB` | `NS` | `Z` |
+| `NS` | `NB` | `NB` | `NS` | `Z` | `PS` |
+| `Z` | `NB` | `NS` | `Z` | `PS` | `PB` |
+| `PS` | `NS` | `Z` | `PS` | `PB` | `PB` |
+| `PB` | `Z` | `PS` | `PB` | `PB` | `PB` |
 
 ![Obr. 18: Riadiaca plocha kontroléra `B_gauss` (výstup `du` v závislosti od `e` a `de`)](img/z3/B_gauss_surface.png)
 
@@ -222,12 +207,12 @@ Kontrolér `B_gauss` má pre `e` 5 funkcií príslušnosti, pre `de` 5 a pre `du
 
 | Kontrolér | Preregulovanie [%] | Doba regulácie [s] | Ustálená odchýlka |
 | :--- | ---: | ---: | ---: |
-| `A_tri` | 0,00 | 69,83 | 3,0·10⁻⁸ |
-| `A_gauss` | 0,97 | 62,25 | 2,3·10⁻⁶ |
-| `B_tri` | 0,00 | 75,73 | 1,7·10⁻⁷ |
-| `B_gauss` | 4,1·10⁻⁴ | 72,43 | 0 |
+| `A_tri` | 0,00 | 69,83 | < 0,001 |
+| `A_gauss` | 0,97 | 62,25 | < 0,001 |
+| `B_tri` | 0,00 | 75,73 | < 0,001 |
+| `B_gauss` | 0,00 | 72,43 | 0 |
 
-Preregulovanie je $\max(0,\ \max y - 1)\cdot 100$ %. Doba regulácie je posledný okamih, v ktorom je $|y-1| > 0{,}02$; potom už výstup zostáva v pásme ±2 %.
+Preregulovanie je $\max(0,\ \max y - 1)\cdot 100$ % a doba regulácie je posledný okamih, keď je $|y-1| > 0{,}02$.
 
 ![Obr. 20: Priebehy výstupu všetkých štyroch kontrolérov a žiadaná hodnota](img/z3/compare_response.png)
 
@@ -237,61 +222,33 @@ Preregulovanie je $\max(0,\ \max y - 1)\cdot 100$ %. Doba regulácie je posledn�
 
 *Obr. 21: Akčné zásahy všetkých štyroch kontrolérov*
 
-Všetky štyri kontroléry riadia proces bez trvalej regulačnej odchýlky (ustálená odchýlka je
-najviac 2,3·10⁻⁶) a ustália sa v rozmedzí 62,25 až 75,73 s. Rozdiely medzi nimi
-sú malé. Najrýchlejší je `A_gauss` (62,25 s), ale s preregulovaním 0,97 %.
-Najrýchlejší prakticky bez preregulovania (pod 0,5 %) je `A_tri` (69,83 s). Variant s 5 + 5 funkciami
-príslušnosti a 25 pravidlami nie je v tomto návrhu rýchlejší než variant s 3 + 3 funkciami a 9 pravidlami
-(doby regulácie 75,73 a 72,43 s oproti 69,83 a 62,25 s). Gaussovské funkcie majú pri rovnakom počte
-funkcií kratšiu dobu regulácie než trojuholníkové; pri `A_gauss` je to za cenu preregulovania 0,97 %.
+Všetky štyri kontroléry riadia proces bez trvalej odchýlky (pod 0,001) a ustália sa za 62,25
+až 75,73 s. Najrýchlejší je `A_gauss` (62,25 s) s preregulovaním 0,97 %,
+najrýchlejší prakticky bez preregulovania (pod 0,5 %) je `A_tri` (69,83 s).
+Kontroléry s 5 + 5 funkciami a 25 pravidlami neboli rýchlejšie než kontroléry s 3 + 3 funkciami
+a 9 pravidlami (75,73 a 72,43 s oproti 69,83 a 62,25 s). Gaussovské funkcie dali pri
+rovnakom počte funkcií kratšiu dobu regulácie než trojuholníkové.
 
 ## Záver
 
-Navrhli sme fuzzy regulačnú slučku pre proces $P(s) = 2{,}3/(37s+1)$ a porovnali štyri
-kontroléry (3 + 3 a 5 + 5 funkcií príslušnosti, `trimf` a `gaussmf`) pri rovnakých zosilneniach
-`Ke` = 1, `Kde` = 20, `Ku` = 0,2. Výstup kontroléra je prírastok akčného zásahu,
-ktorý sa integruje, inak by na procese prvého rádu zostala regulačná odchýlka. Všetky kontroléry
-ustália výstup na žiadanej hodnote; doba regulácie je 62,25 až 75,73 s a preregulovanie
-najviac 0,97 %. Ak rozhoduje doba regulácie, je najlepší `A_gauss` (62,25 s,
-preregulovanie 0,97 %). Ak sa vyžaduje regulácia prakticky bez preregulovania (pod 0,5 %), je najlepší
-`A_tri` (69,83 s).
+Navrhli sme fuzzy regulačnú slučku pre proces $P(s) = 2{,}3/(37s+1)$ a porovnali štyri kontroléry
+pri rovnakých zosilneniach `Ke` = 1, `Kde` = 20 a `Ku` = 0,2. Všetky ustálili výstup
+na žiadanej hodnote za 62,25 až 75,73 s a preregulovanie bolo najviac 0,97 %. Ak rozhoduje
+doba regulácie, najlepší je `A_gauss` (62,25 s, preregulovanie 0,97 %). Ak chceme
+reguláciu prakticky bez preregulovania (pod 0,5 %), najlepší je `A_tri` (69,83 s).
 
 <div style="page-break-after: always;"></div>
 
 ## Príloha: odovzdané súbory
 
-Súčasťou odovzdania sú tieto súbory (cesty sú relatívne ku koreňu projektu).
+Celý výpočet spustíme v MATLABe (R2026b, Fuzzy Logic Toolbox a Simulink) z koreňa projektu príkazom `run('zadanie_3/run_zadanie3.m')`, testy príkazom `runtests('zadanie_3/tests')`.
 
-**Spustenie.** V MATLABe (R2026b, Fuzzy Logic Toolbox, Simulink) z koreňa projektu: `run('zadanie_3/run_zadanie3.m')`; výstupy vzniknú v `zadanie_3/out/`. Testy: `runtests('zadanie_3/tests')`.
+- `zadanie_3/buildController.m`: zostaví fuzzy kontrolér typu Mamdani
+- `zadanie_3/buildLoopModel.m`: zostaví simulačný model slučky
+- `zadanie_3/printLoopModel.m`: nakreslí blokovú schému slučky
+- `zadanie_3/runLoop.m`: odsimuluje slučku s daným kontrolérom
+- `zadanie_3/run_zadanie3.m`: hlavný skript, vytvorí a odsimuluje všetky kontroléry
+- `zadanie_3/stepMetrics.m`: vypočíta preregulovanie, dobu regulácie a ustálenú odchýlku
+- `zadanie_3/fuzzy_loop.slx`: model slučky v Simulinku
 
-Všetky obrázky sú v tejto správe (v priečinku `odovzdanie/img/z3/`); generuje ich `run_zadanie3.m` do `out/`, snímky GUI sú v `zadanie_3/gui/`.
-
-**Skripty a funkcie MATLAB, model Simulink**
-
-- `zadanie_3/buildController.m` – zostavenie fuzzy kontroléra typu Mamdani
-- `zadanie_3/buildLoopModel.m` – zostavenie simulačného modelu regulačnej slučky
-- `zadanie_3/printLoopModel.m` – obrázok blokovej schémy slučky
-- `zadanie_3/runLoop.m` – simulácia regulačnej slučky s daným kontrolérom
-- `zadanie_3/run_zadanie3.m` – hlavný skript: vytvorí a odsimuluje všetky kontroléry, zapíše tabuľky a obrázky do `out/`
-- `zadanie_3/stepMetrics.m` – preregulovanie, doba regulácie a ustálená odchýlka z odozvy na skok
-- `zadanie_3/fuzzy_loop.slx` – simulačný model regulačnej slučky (Simulink)
-
-**Testy**
-
-- `zadanie_3/tests/test_zadanie3.m` – testy (`runtests`)
-
-**Fuzzy kontroléry**
-
-- `zadanie_3/out/A_gauss.fis` – model vo formáte FIS
-- `zadanie_3/out/A_tri.fis` – model vo formáte FIS
-- `zadanie_3/out/B_gauss.fis` – model vo formáte FIS
-- `zadanie_3/out/B_tri.fis` – model vo formáte FIS
-
-**Tabuľky**
-
-- `zadanie_3/out/A_gauss_rules.csv` – báza pravidiel (tabuľka)
-- `zadanie_3/out/A_tri_rules.csv` – báza pravidiel (tabuľka)
-- `zadanie_3/out/B_gauss_rules.csv` – báza pravidiel (tabuľka)
-- `zadanie_3/out/B_tri_rules.csv` – báza pravidiel (tabuľka)
-- `zadanie_3/out/gains.csv` – použité zosilnenia `Ke`, `Kde`, `Ku`
-- `zadanie_3/out/results.csv` – súhrnná tabuľka výsledkov
+Modely (`.fis`) a tabuľky (`.csv`) sa zapíšu do `zadanie_3/out/`. Obrázky z tejto správy sú v `odovzdanie/img/z3/`, snímky z GUI v `zadanie_3/gui/`.
