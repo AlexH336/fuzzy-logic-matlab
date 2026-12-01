@@ -64,8 +64,7 @@ function modelPath = buildLoopModel()
 
     outDir = fullfile(here, 'out');
     if ~exist(outDir, 'dir'), mkdir(outDir); end
-    open_system(mdl);
-    print(['-s' mdl], '-dpng', '-r150', fullfile(outDir, 'model.png'));
+    printLoopModel(mdl, fullfile(outDir, 'model.png'));
     close_system(mdl, 0);
 
     function addb(name, src, pos, params)
