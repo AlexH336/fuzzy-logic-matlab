@@ -271,16 +271,3 @@ dáva 55 min a model 30 min, takže ide len o najlepší z testovaných varianto
 `mf_gauss3` a `range_wide` neboli monotónne ani v bodoch siete a metódy `mom`, `som` a `lom` dávajú stupňovitý
 výstup nevhodný na plynulé riadenie.
 Zredukovaná báza pravidiel má takmer rovnaké RMSE ako úplná a minimálna ho zhoršila na 18,75 min.
-
-<div style="page-break-after: always;"></div>
-
-## Príloha: odovzdané súbory
-
-Celý výpočet spustíme v MATLABe (R2026b, Fuzzy Logic Toolbox) z koreňa projektu príkazom `run('zadanie_1/run_zadanie1.m')`, testy príkazom `runtests('zadanie_1/tests')`.
-
-- `zadanie_1/buildWasher.m`: zostaví fuzzy model práčky
-- `zadanie_1/evalWasher.m`: porovná model s referenciou (RMSE, maximálna chyba, monotónnosť)
-- `zadanie_1/refCP.m`: referenčný čas prania
-- `zadanie_1/run_zadanie1.m`: hlavný skript, vytvorí a vyhodnotí všetky varianty
-
-Modely (`.fis`) a tabuľky (`.csv`) sa zapíšu do `zadanie_1/out/`. Obrázky z tejto správy sú v `odovzdanie/img/z1/`, snímky z GUI v `zadanie_1/gui/`.

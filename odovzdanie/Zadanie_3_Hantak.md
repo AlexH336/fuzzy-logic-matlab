@@ -176,19 +176,3 @@ pri rovnakých zosilneniach `Ke` = 1, `Kde` = 20 a `Ku` = 0,2. Všetky ustálili
 na žiadanej hodnote za 62,25 až 75,73 s a preregulovanie bolo najviac 0,97 %. Ak rozhoduje
 doba regulácie, najlepší je `A_gauss` (62,25 s, preregulovanie 0,97 %). Ak chceme
 reguláciu prakticky bez preregulovania (pod 0,5 %), najlepší je `A_tri` (69,83 s).
-
-<div style="page-break-after: always;"></div>
-
-## Príloha: odovzdané súbory
-
-Celý výpočet spustíme v MATLABe (R2026b, Fuzzy Logic Toolbox a Simulink) z koreňa projektu príkazom `run('zadanie_3/run_zadanie3.m')`, testy príkazom `runtests('zadanie_3/tests')`.
-
-- `zadanie_3/buildController.m`: zostaví fuzzy kontrolér typu Mamdani
-- `zadanie_3/buildLoopModel.m`: zostaví simulačný model slučky
-- `zadanie_3/printLoopModel.m`: nakreslí blokovú schému slučky
-- `zadanie_3/runLoop.m`: odsimuluje slučku s daným kontrolérom
-- `zadanie_3/run_zadanie3.m`: hlavný skript, vytvorí a odsimuluje všetky kontroléry
-- `zadanie_3/stepMetrics.m`: vypočíta preregulovanie, dobu regulácie a ustálenú odchýlku
-- `zadanie_3/fuzzy_loop.slx`: model slučky v Simulinku
-
-Modely (`.fis`) a tabuľky (`.csv`) sa zapíšu do `zadanie_3/out/`. Obrázky z tejto správy sú v `odovzdanie/img/z3/`, snímky z GUI v `zadanie_3/gui/`.

@@ -275,20 +275,6 @@ class Doc:
         self.lines.append(PAGE_BREAK)
         self.lines.append("")
 
-    def appendix(self, items, simulink=False):
-        n = self.n
-        self.lines.append(PAGE_BREAK)
-        self.lines.append("")
-        self.h(2, "Príloha: odovzdané súbory")
-        tools = "Fuzzy Logic Toolbox a Simulink" if simulink else "Fuzzy Logic Toolbox"
-        self.add(f"Celý výpočet spustíme v MATLABe (R2026b, {tools}) z koreňa projektu príkazom "
-                 f"`run('zadanie_{n}/run_zadanie{n}.m')`, testy príkazom `runtests('zadanie_{n}/tests')`.")
-        for path, desc in items:
-            self.lines.append(f"- `{path}`: {desc}")
-        self.lines.append("")
-        self.add(f"Modely (`.fis`) a tabuľky (`.csv`) sa zapíšu do `zadanie_{n}/out/`. Obrázky z tejto správy "
-                 f"sú v `odovzdanie/img/z{n}/`, snímky z GUI v `zadanie_{n}/gui/`.")
-
     def write(self, filename):
         OUT_DIR.mkdir(parents=True, exist_ok=True)
         text = "\n".join(self.lines).rstrip() + "\n"
@@ -299,36 +285,6 @@ class Doc:
             self.img_dir.rename(self.final_img_dir)
         (OUT_DIR / filename).write_text(text, encoding="utf-8")
         return OUT_DIR / filename
-
-
-def describe(p):
-    """One-line purpose of a project file, by name."""
-    known = {
-        "buildWasher.m": "zostaví fuzzy model práčky",
-        "evalWasher.m": "porovná model s referenciou (RMSE, maximálna chyba, monotónnosť)",
-        "refCP.m": "referenčný čas prania",
-        "run_zadanie1.m": "hlavný skript, vytvorí a vyhodnotí všetky varianty",
-        "buildSugeno.m": "zostaví model typu Sugeno",
-        "evalModel.m": "porovná model s presnou funkciou (RMSE, maximálna chyba)",
-        "run_zadanie2.m": "hlavný skript, vytvorí a porovná všetky modely",
-        "buildController.m": "zostaví fuzzy kontrolér typu Mamdani",
-        "buildLoopModel.m": "zostaví simulačný model slučky",
-        "printLoopModel.m": "nakreslí blokovú schému slučky",
-        "runLoop.m": "odsimuluje slučku s daným kontrolérom",
-        "stepMetrics.m": "vypočíta preregulovanie, dobu regulácie a ustálenú odchýlku",
-        "run_zadanie3.m": "hlavný skript, vytvorí a odsimuluje všetky kontroléry",
-        "fuzzy_loop.slx": "model slučky v Simulinku",
-    }
-    return known.get(p.name, "súbor projektu")
-
-
-def listing(doc, patterns):
-    """(relative path, description) for files in zadanie_N matching patterns."""
-    items = []
-    for pat in patterns:
-        for p in sorted(doc.src.glob(pat)):
-            items.append((p.relative_to(ROOT).as_posix(), describe(p)))
-    return items
 
 
 # ==========================================================================
@@ -562,7 +518,6 @@ def build_z2():
     d.add(fill(Z2_CONCLUSION, count=len(res), N=best["N"], shape=best["shape"], cons=cons_sk,
                defuzz=best["defuzz"], rmse=fmtf(best["rmse"], 4), maxerr=fmtf(best["maxErr"], 4)))
 
-    d.appendix(listing(d, ["*.m"]))
     return d.write("Zadanie_2_Hantak.md"), d
 
 
@@ -758,7 +713,6 @@ def build_z3():
                fastest=fastest["id"], tfast=fmtf(fastest["settlingTime"]), osfast=fmtf(fastest["overshootPct"]),
                fastNoOs=fast_no["id"], tno=fmtf(fast_no["settlingTime"]), noos=fmt(NO_OVERSHOOT_PCT)))
 
-    d.appendix(listing(d, ["*.m", "*.slx"]), simulink=True)
     return d.write("Zadanie_3_Hantak.md"), d
 
 
@@ -1121,7 +1075,6 @@ def build_z1():
                em=mfmt(worst["M"]), ez=mfmt(worst["ZB"]), eref=fmt(worst["cpRef"]), efis=fmt(worst["cpFis"]),
                fineC=fine_concl, minrmse=fmtf(by["rules_minimal"]["rmse"])))
 
-    d.appendix(listing(d, ["*.m"]))
     return d.write("Zadanie_1_Hantak.md"), d
 
 

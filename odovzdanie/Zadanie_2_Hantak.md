@@ -180,15 +180,3 @@ výstupov pri našej voľbe konštánt a dotyčníc rovnakú chybu, pri `gaussmf
 bol pri gaussovských funkciách s konštantnými výstupmi horší. Z 24 modelov vyšiel najlepší
 model s 7 funkciami `trimf` a konštantnými výstupmi (`wtaver`), ktorý má RMSE = 0,0809
 a maximálnu chybu 0,1111 pri hodnotách funkcie od 0 do 4.
-
-<div style="page-break-after: always;"></div>
-
-## Príloha: odovzdané súbory
-
-Celý výpočet spustíme v MATLABe (R2026b, Fuzzy Logic Toolbox) z koreňa projektu príkazom `run('zadanie_2/run_zadanie2.m')`, testy príkazom `runtests('zadanie_2/tests')`.
-
-- `zadanie_2/buildSugeno.m`: zostaví model typu Sugeno
-- `zadanie_2/evalModel.m`: porovná model s presnou funkciou (RMSE, maximálna chyba)
-- `zadanie_2/run_zadanie2.m`: hlavný skript, vytvorí a porovná všetky modely
-
-Modely (`.fis`) a tabuľky (`.csv`) sa zapíšu do `zadanie_2/out/`. Obrázky z tejto správy sú v `odovzdanie/img/z2/`, snímky z GUI v `zadanie_2/gui/`.
