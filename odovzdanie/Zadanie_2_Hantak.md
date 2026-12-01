@@ -42,33 +42,15 @@ Sugeno so vstupom `x` a výstupom `y` a pre vstup sme nastavili 5 gaussovských 
 
 *Obr. 1: Membership Function (MF) Editor: vstup `x` s 5 gaussovskými funkciami príslušnosti*
 
-![Obr. 2: Vstupné funkcie príslušnosti `x` (úloha 1)](img/z2/uloha1_mf.png)
+Každá funkcia má jedno pravidlo a jeho výstupom je konštanta $f(c_k)$ z tabuľky.
 
-*Obr. 2: Vstupné funkcie príslušnosti `x` (úloha 1)*
+![Obr. 2: Rule Editor: pravidlá modelu s konštantným výstupom (vpravo konštanty výstupu)](img/z2/gui_uloha1_rules.png)
 
-Výstupom každého pravidla je konštanta $f(c_k)$:
+*Obr. 2: Rule Editor: pravidlá modelu s konštantným výstupom (vpravo konštanty výstupu)*
 
-1. Ak x je `mf1`, potom y = 4.
-2. Ak x je `mf2`, potom y = 1.
-3. Ak x je `mf3`, potom y = 0.
-4. Ak x je `mf4`, potom y = 1.
-5. Ak x je `mf5`, potom y = 4.
+![Obr. 3: Aproximácia funkcie $y = (x+2)^2$ modelom s konštantným výstupom (úloha 1)](img/z2/uloha1_fit.png)
 
-![Obr. 3: Rule Editor: pravidlá modelu s konštantným výstupom](img/z2/gui_uloha1_rules.png)
-
-*Obr. 3: Rule Editor: pravidlá modelu s konštantným výstupom*
-
-![Obr. 4: Membership Function (MF) Editor: výstup `y` s konštantnými výstupmi pravidiel (singletony)](img/z2/gui_uloha1_output.png)
-
-*Obr. 4: Membership Function (MF) Editor: výstup `y` s konštantnými výstupmi pravidiel (singletony)*
-
-![Obr. 5: Control Surface: výstup modelu s konštantnými konzekventmi](img/z2/gui_uloha1_surface.png)
-
-*Obr. 5: Control Surface: výstup modelu s konštantnými konzekventmi*
-
-![Obr. 6: Aproximácia funkcie $y = (x+2)^2$ modelom s konštantným výstupom (úloha 1)](img/z2/uloha1_fit.png)
-
-*Obr. 6: Aproximácia funkcie $y = (x+2)^2$ modelom s konštantným výstupom (úloha 1)*
+*Obr. 3: Aproximácia funkcie $y = (x+2)^2$ modelom s konštantným výstupom (úloha 1)*
 
 Model má RMSE = 0,2100 a maximálnu chybu 0,3684. Krivka je hladká, ale od paraboly
 sa viditeľne odchyľuje.
@@ -92,25 +74,13 @@ Parametre pravidiel vyšli takto:
 | 4 | −1 | 2 | 3 |
 | 5 | 0 | 4 | 4 |
 
-Pravidlá:
+![Obr. 4: Membership Function (MF) Editor: výstup `y` s lineárnymi výstupnými funkciami](img/z2/gui_uloha2_output.png)
 
-1. Ak x je `mf1`, potom y = −4·x − 12.
-2. Ak x je `mf2`, potom y = −2·x − 5.
-3. Ak x je `mf3`, potom y = 0·x + 0.
-4. Ak x je `mf4`, potom y = 2·x + 3.
-5. Ak x je `mf5`, potom y = 4·x + 4.
+*Obr. 4: Membership Function (MF) Editor: výstup `y` s lineárnymi výstupnými funkciami*
 
-![Obr. 7: Membership Function (MF) Editor: výstup `y` s lineárnymi výstupnými funkciami](img/z2/gui_uloha2_output.png)
+![Obr. 5: Aproximácia funkcie $y = (x+2)^2$ modelom s lineárnym výstupom (úloha 2)](img/z2/uloha2_fit.png)
 
-*Obr. 7: Membership Function (MF) Editor: výstup `y` s lineárnymi výstupnými funkciami*
-
-![Obr. 8: Control Surface: výstup modelu s lineárnymi konzekventmi](img/z2/gui_uloha2_surface.png)
-
-*Obr. 8: Control Surface: výstup modelu s lineárnymi konzekventmi*
-
-![Obr. 9: Aproximácia funkcie $y = (x+2)^2$ modelom s lineárnym výstupom (úloha 2)](img/z2/uloha2_fit.png)
-
-*Obr. 9: Aproximácia funkcie $y = (x+2)^2$ modelom s lineárnym výstupom (úloha 2)*
+*Obr. 5: Aproximácia funkcie $y = (x+2)^2$ modelom s lineárnym výstupom (úloha 2)*
 
 Model s lineárnymi výstupmi má RMSE = 0,1852 a maximálnu chybu 0,2578, teda menšiu chybu
 než v úlohe 1 (RMSE = 0,2100). Lineárne výstupy sledujú sklon funkcie okolo každého stredu,
@@ -152,9 +122,9 @@ konštantnému výstupu pred lineárnym, `wtaver` pred `wtsum` a `trimf` pred `g
 | 3 | `gaussmf` | konštantný | `wtaver` | 0,7616 | 1,1052 |
 | 3 | `gaussmf` | konštantný | `wtsum` | 0,8389 | 1,1637 |
 
-![Obr. 10: RMSE modelov podľa počtu funkcií príslušnosti (defuzzifikácia `wtaver`)](img/z2/compare_rmse.png)
+![Obr. 6: RMSE modelov podľa počtu funkcií príslušnosti (defuzzifikácia `wtaver`)](img/z2/compare_rmse.png)
 
-*Obr. 10: RMSE modelov podľa počtu funkcií príslušnosti (defuzzifikácia `wtaver`)*
+*Obr. 6: RMSE modelov podľa počtu funkcií príslušnosti (defuzzifikácia `wtaver`)*
 
 S väčším počtom funkcií chyba prudko klesá, najlepšie RMSE je 0,7124 pri $N = 3$, 0,1698 pri $N = 5$ a 0,0809 pri $N = 7$.
 
@@ -163,9 +133,9 @@ je konštantný model medzi susednými stredmi priamka medzi bodmi paraboly a le
 s dotyčnicami leží o rovnaký kúsok pod ňou. Chyba je teda rovnako veľká, len s opačným znamienkom,
 a vybrali sme jednoduchší konštantný výstup, ktorý má menej parametrov.
 
-![Obr. 11: Porovnanie defuzzifikácie `wtaver` a `wtsum` pre `gaussmf`](img/z2/compare_defuzz.png)
+![Obr. 7: Porovnanie defuzzifikácie `wtaver` a `wtsum` pre `gaussmf`](img/z2/compare_defuzz.png)
 
-*Obr. 11: Porovnanie defuzzifikácie `wtaver` a `wtsum` pre `gaussmf`*
+*Obr. 7: Porovnanie defuzzifikácie `wtaver` a `wtsum` pre `gaussmf`*
 
 Metódy `centroid`, `mom` a `bisector` zo zadania patria k modelom typu Mamdani, kde je výstupom
 fuzzy množina. Pre Sugeno má MATLAB len vážený priemer `wtaver` a vážený súčet `wtsum`, preto
@@ -179,13 +149,9 @@ Najlepší je model, ktorý má 7 funkcií príslušnosti `trimf`, konštantné 
 `wtaver`. Jeho RMSE je 0,0809 a maximálna chyba 0,1111. Rovnakú chybu majú ešte
 3 ďalšie modely, vybrali sme prvý podľa poradia z úvodu úlohy 3.
 
-![Obr. 12: Membership Function (MF) Editor: vstup `x` najlepšieho modelu](img/z2/gui_best_mf_x.png)
+![Obr. 8: Membership Function (MF) Editor: vstup `x` najlepšieho modelu](img/z2/gui_best_mf_x.png)
 
-*Obr. 12: Membership Function (MF) Editor: vstup `x` najlepšieho modelu*
-
-![Obr. 13: Funkcie príslušnosti najlepšieho modelu](img/z2/best_mf.png)
-
-*Obr. 13: Funkcie príslušnosti najlepšieho modelu*
+*Obr. 8: Membership Function (MF) Editor: vstup `x` najlepšieho modelu*
 
 Pravidlá najlepšieho modelu:
 
@@ -197,17 +163,13 @@ Pravidlá najlepšieho modelu:
 6. Ak x je `mf6`, potom y = 1,778.
 7. Ak x je `mf7`, potom y = 4.
 
-![Obr. 14: Rule Editor: pravidlá najlepšieho modelu](img/z2/gui_best_rules.png)
+![Obr. 9: Rule Editor: pravidlá najlepšieho modelu](img/z2/gui_best_rules.png)
 
-*Obr. 14: Rule Editor: pravidlá najlepšieho modelu*
+*Obr. 9: Rule Editor: pravidlá najlepšieho modelu*
 
-![Obr. 15: Control Surface: výstup najlepšieho modelu](img/z2/gui_best_surface.png)
+![Obr. 10: Aproximácia funkcie $y = (x+2)^2$ najlepším modelom](img/z2/best_fit.png)
 
-*Obr. 15: Control Surface: výstup najlepšieho modelu*
-
-![Obr. 16: Aproximácia funkcie $y = (x+2)^2$ najlepším modelom](img/z2/best_fit.png)
-
-*Obr. 16: Aproximácia funkcie $y = (x+2)^2$ najlepším modelom*
+*Obr. 10: Aproximácia funkcie $y = (x+2)^2$ najlepším modelom*
 
 ## Záver
 

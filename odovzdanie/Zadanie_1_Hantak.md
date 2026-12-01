@@ -27,7 +27,7 @@ zašpinení s rastúcou hmotnosťou najprv stúpol a potom klesol.
 Výstup pravidla má index $\operatorname{round}(0{,}4\,i + 0{,}6\,j)$, kde $i$ a $j$ sú indexy
 funkcií hmotnosti a zašpinenia (od 0, od najmenšej hodnoty), takže zašpinenie má väčšiu váhu.
 
-Modely zostavuje skript `buildWasher.m` a nastavenie vybraného modelu sme skontrolovali v aplikácii Fuzzy Logic Designer (obr. 18).
+Modely zostavuje skript `buildWasher.m` a nastavenie vybraného modelu sme skontrolovali v aplikácii Fuzzy Logic Designer (obr. 11).
 
 *Tab. 1: Premenné základného modelu.*
 
@@ -105,14 +105,6 @@ Najprv sme skúšali iné funkcie príslušnosti: tri `gaussmf`, tri `trapmf` a 
 
 *Obr. 6: Plocha výstupu variantu `mf_gauss3` (gaussovské funkcie, 3 na premennú)*
 
-![Obr. 7: Plocha výstupu variantu `mf_trap3` (lichobežníkové funkcie, 3 na premennú)](img/z1/mf_trap3_surface.png)
-
-*Obr. 7: Plocha výstupu variantu `mf_trap3` (lichobežníkové funkcie, 3 na premennú)*
-
-![Obr. 8: Plocha výstupu variantu `mf_tri5` (trojuholníkové funkcie, 5 na premennú)](img/z1/mf_tri5_surface.png)
-
-*Obr. 8: Plocha výstupu variantu `mf_tri5` (trojuholníkové funkcie, 5 na premennú)*
-
 ### b) Rozsahy premenných
 
 Potom sme rozšírili rozsahy z $M \in [1, 8]$ kg, $ZB \in [20, 100]$ %,
@@ -127,9 +119,9 @@ v menovitých rozsahoch.
 | `baseline` | 3 | `trimf` | menovité | úplná (9) | `centroid` | 15,59 | 34,60 | áno |
 | `range_wide` | 3 | `trimf` | rozšírené | úplná (9) | `centroid` | 17,20 | 38,11 | nie |
 
-![Obr. 9: Plocha výstupu variantu `range_wide` (rozšírené rozsahy)](img/z1/range_wide_surface.png)
+![Obr. 7: Plocha výstupu variantu `range_wide` (rozšírené rozsahy)](img/z1/range_wide_surface.png)
 
-*Obr. 9: Plocha výstupu variantu `range_wide` (rozšírené rozsahy)*
+*Obr. 7: Plocha výstupu variantu `range_wide` (rozšírené rozsahy)*
 
 S rozšírenými rozsahmi sa RMSE zhoršilo a výstup prestal byť monotónny.
 
@@ -157,13 +149,9 @@ Minimálna báza má 3 pravidlá a závisí len od zašpinenia:
 | `rules_reduced` | 3 | `trimf` | menovité | zredukovaná (5) | `centroid` | 15,64 | 34,60 | áno |
 | `rules_minimal` | 3 | `trimf` | menovité | minimálna (3) | `centroid` | 18,75 | 40,40 | áno |
 
-![Obr. 10: Plocha výstupu variantu `rules_reduced`](img/z1/rules_reduced_surface.png)
+![Obr. 8: Plocha výstupu variantu `rules_minimal`](img/z1/rules_minimal_surface.png)
 
-*Obr. 10: Plocha výstupu variantu `rules_reduced`*
-
-![Obr. 11: Plocha výstupu variantu `rules_minimal`](img/z1/rules_minimal_surface.png)
-
-*Obr. 11: Plocha výstupu variantu `rules_minimal`*
+*Obr. 8: Plocha výstupu variantu `rules_minimal`*
 
 ### d) Defuzzifikačná metóda
 
@@ -183,47 +171,15 @@ je čas prania pozdĺž uhlopriečky od $(1\ \text{kg}, 20\ \%)$ po $(8\ \text{k
 | `defuzz_som` | 3 | `trimf` | menovité | úplná (9) | `som` | 30,69 | 65,00 | áno |
 | `defuzz_lom` | 3 | `trimf` | menovité | úplná (9) | `lom` | 21,49 | 45,00 | áno |
 
-![Obr. 12: Čas prania pozdĺž uhlopriečky pre päť defuzzifikačných metód](img/z1/compare_defuzz.png)
+![Obr. 9: Čas prania pozdĺž uhlopriečky pre päť defuzzifikačných metód](img/z1/compare_defuzz.png)
 
-*Obr. 12: Čas prania pozdĺž uhlopriečky pre päť defuzzifikačných metód*
-
-![Obr. 13: Plocha výstupu variantu `defuzz_bisector`](img/z1/defuzz_bisector_surface.png)
-
-*Obr. 13: Plocha výstupu variantu `defuzz_bisector`*
-
-![Obr. 14: Plocha výstupu variantu `defuzz_mom`](img/z1/defuzz_mom_surface.png)
-
-*Obr. 14: Plocha výstupu variantu `defuzz_mom`*
-
-![Obr. 15: Plocha výstupu variantu `defuzz_som`](img/z1/defuzz_som_surface.png)
-
-*Obr. 15: Plocha výstupu variantu `defuzz_som`*
-
-![Obr. 16: Plocha výstupu variantu `defuzz_lom`](img/z1/defuzz_lom_surface.png)
-
-*Obr. 16: Plocha výstupu variantu `defuzz_lom`*
+*Obr. 9: Čas prania pozdĺž uhlopriečky pre päť defuzzifikačných metód*
 
 ## Súhrn výsledkov
 
-*Tab. 7: Všetky varianty a ich chyba voči referencii.*
+![Obr. 10: RMSE všetkých variantov voči referencii](img/z1/compare_rmse.png)
 
-| Variant | Skupina | RMSE [min] | Max. chyba [min] | Monotónny |
-| :--- | :--- | ---: | ---: | :---: |
-| `baseline` | baseline | 15,59 | 34,60 | áno |
-| `mf_gauss3` | mf | 15,58 | 34,04 | nie |
-| `mf_trap3` | mf | 15,78 | 35,35 | áno |
-| `mf_tri5` | mf | 12,91 | 25,00 | áno |
-| `range_wide` | range | 17,20 | 38,11 | nie |
-| `rules_reduced` | rules | 15,64 | 34,60 | áno |
-| `rules_minimal` | rules | 18,75 | 40,40 | áno |
-| `defuzz_bisector` | defuzz | 16,20 | 36,60 | áno |
-| `defuzz_mom` | defuzz | 18,49 | 40,00 | áno |
-| `defuzz_som` | defuzz | 30,69 | 65,00 | áno |
-| `defuzz_lom` | defuzz | 21,49 | 45,00 | áno |
-
-![Obr. 17: RMSE všetkých variantov voči referencii](img/z1/compare_rmse.png)
-
-*Obr. 17: RMSE všetkých variantov voči referencii*
+*Obr. 10: RMSE všetkých variantov voči referencii*
 
 Najnižšie RMSE zo všetkých variantov má `mf_tri5` (12,91 min). Nemonotónne sú dva
 varianty, `mf_gauss3` a `range_wide`. Výstup v nich niekde klesá, hoci vstup rastie:
@@ -236,7 +192,7 @@ varianty nevybrali, hoci `mf_gauss3` má chybu porovnateľnú so základným mod
 
 Varianty sme porovnali aj v piatich pomenovaných bodoch vnútri menovitých rozsahov:
 
-*Tab. 8: Testovacie body: čas prania $CP$ [min] podľa referencie a jednotlivých variantov.*
+*Tab. 7: Testovacie body: čas prania $CP$ [min] podľa referencie a jednotlivých variantov.*
 
 | Variant | `mala_cista` (M = 1,5, ZB = 30) | `mala_spinava` (M = 2, ZB = 90) | `stredna` (M = 4,5, ZB = 60) | `velka_cista` (M = 7,5, ZB = 25) | `velka_spinava` (M = 7, ZB = 95) |
 | :--- | ---: | ---: | ---: | ---: | ---: |
@@ -260,41 +216,29 @@ pravidiel, `centroid`). Spomedzi monotónnych variantov má najnižšie RMSE (12
 maximálnu chybu (25,00 min), základný model mal RMSE 15,59 min. Pomohlo jemnejšie
 delenie na 5 funkcií, s ktorým sa výstup viac priblíži lineárnej referencii.
 
-Výber sme overili aj graficky v zobrazení Rule Inference (obr. 26), kde vidno, ktoré pravidlá sa pri zadaných vstupoch aktivujú a ako z nich vznikne výstup. Plocha výstupu (obr. 27) ukazuje, že čas prania rastie s hmotnosťou aj so zašpinením.
+Výber sme overili aj graficky v zobrazení Rule Inference (obr. 16), kde vidno, ktoré pravidlá sa pri zadaných vstupoch aktivujú a ako z nich vznikne výstup. Plocha výstupu (obr. 17) ukazuje, že čas prania rastie s hmotnosťou aj so zašpinením.
 
-![Obr. 18: Fuzzy Logic Designer: vybraný model (vstupy `M`, `ZB`, výstup `CP`)](img/z1/gui_fis.png)
+![Obr. 11: Fuzzy Logic Designer: vybraný model (vstupy `M`, `ZB`, výstup `CP`)](img/z1/gui_fis.png)
 
-*Obr. 18: Fuzzy Logic Designer: vybraný model (vstupy `M`, `ZB`, výstup `CP`)*
+*Obr. 11: Fuzzy Logic Designer: vybraný model (vstupy `M`, `ZB`, výstup `CP`)*
 
-![Obr. 19: Membership Function (MF) Editor: vstup `M`](img/z1/gui_mf_M.png)
+![Obr. 12: Membership Function (MF) Editor: vstup `M`](img/z1/gui_mf_M.png)
 
-*Obr. 19: Membership Function (MF) Editor: vstup `M`*
+*Obr. 12: Membership Function (MF) Editor: vstup `M`*
 
-![Obr. 20: Funkcie príslušnosti vstupu `M` vybraného modelu](img/z1/mf_tri5_mf_M.png)
+![Obr. 13: Membership Function (MF) Editor: vstup `ZB`](img/z1/gui_mf_ZB.png)
 
-*Obr. 20: Funkcie príslušnosti vstupu `M` vybraného modelu*
+*Obr. 13: Membership Function (MF) Editor: vstup `ZB`*
 
-![Obr. 21: Membership Function (MF) Editor: vstup `ZB`](img/z1/gui_mf_ZB.png)
+![Obr. 14: Membership Function (MF) Editor: výstup `CP`](img/z1/gui_mf_CP.png)
 
-*Obr. 21: Membership Function (MF) Editor: vstup `ZB`*
+*Obr. 14: Membership Function (MF) Editor: výstup `CP`*
 
-![Obr. 22: Funkcie príslušnosti vstupu `ZB` vybraného modelu](img/z1/mf_tri5_mf_ZB.png)
+![Obr. 15: Rule Editor: pravidlá vybraného modelu](img/z1/gui_rules.png)
 
-*Obr. 22: Funkcie príslušnosti vstupu `ZB` vybraného modelu*
+*Obr. 15: Rule Editor: pravidlá vybraného modelu*
 
-![Obr. 23: Membership Function (MF) Editor: výstup `CP`](img/z1/gui_mf_CP.png)
-
-*Obr. 23: Membership Function (MF) Editor: výstup `CP`*
-
-![Obr. 24: Funkcie príslušnosti výstupu `CP` vybraného modelu](img/z1/mf_tri5_mf_CP.png)
-
-*Obr. 24: Funkcie príslušnosti výstupu `CP` vybraného modelu*
-
-![Obr. 25: Rule Editor: pravidlá vybraného modelu](img/z1/gui_rules.png)
-
-*Obr. 25: Rule Editor: pravidlá vybraného modelu*
-
-*Tab. 9: Báza pravidiel vybraného modelu (riadky: `M`, stĺpce: `ZB`, bunky: `CP`).*
+*Tab. 8: Báza pravidiel vybraného modelu (riadky: `M`, stĺpce: `ZB`, bunky: `CP`).*
 
 | M / ZB | velmi_nizke | nizke | stredne | vysoke | velmi_vysoke |
 | :--- | :---: | :---: | :---: | :---: | :---: |
@@ -304,17 +248,13 @@ Výber sme overili aj graficky v zobrazení Rule Inference (obr. 26), kde vidno,
 | `velka` | `kratky` | `stredny` | `stredny` | `dlhy` | `velmi_dlhy` |
 | `velmi_velka` | `stredny` | `stredny` | `dlhy` | `dlhy` | `velmi_dlhy` |
 
-![Obr. 26: Rule Inference: vybraný model pri $M = 4{,}5$ kg, $ZB = 60$ % (výstup $CP = 60$ min, referencia 70 min)](img/z1/gui_ruleview.png)
+![Obr. 16: Rule Inference: vybraný model pri $M = 4{,}5$ kg, $ZB = 60$ % (výstup $CP = 60$ min, referencia 70 min)](img/z1/gui_ruleview.png)
 
-*Obr. 26: Rule Inference: vybraný model pri $M = 4{,}5$ kg, $ZB = 60$ % (výstup $CP = 60$ min, referencia 70 min)*
+*Obr. 16: Rule Inference: vybraný model pri $M = 4{,}5$ kg, $ZB = 60$ % (výstup $CP = 60$ min, referencia 70 min)*
 
-![Obr. 27: Control Surface: vybraný model](img/z1/gui_surface.png)
+![Obr. 17: Control Surface: vybraný model](img/z1/gui_surface.png)
 
-*Obr. 27: Control Surface: vybraný model*
-
-![Obr. 28: Plocha výstupu vybraného modelu](img/z1/mf_tri5_surface.png)
-
-*Obr. 28: Plocha výstupu vybraného modelu*
+*Obr. 17: Control Surface: vybraný model*
 
 ## Záver
 

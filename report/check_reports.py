@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 
 OUT = Path(__file__).resolve().parent.parent / "odovzdanie"
-MINIMUM = {1: (12, 4), 2: (6, 2), 3: (14, 5)}  # (images, tables) without GUI shots
+MINIMUM = {1: (12, 4), 2: (6, 2), 3: (9, 4)}  # (images, tables) without GUI shots
 
 
 def check(n):

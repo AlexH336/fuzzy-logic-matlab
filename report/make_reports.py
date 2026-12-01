@@ -223,17 +223,21 @@ class Doc:
         self.lines.append(f"*{cap}*")
         self.lines.append("")
 
-    def fig(self, name, caption, gui=(), label=None):
+    def fig(self, name, caption, gui=(), label=None, fallback=False):
         """Embed generated figure `name` (from out/). `gui` is a list of
         (file, caption) pairs embedded before it when the file exists.
+        With `fallback`, the generated figure shows the same thing as the GUI
+        screenshot(s) and is embedded only when none of them exists.
         `label` names the first figure embedded by this call so that text can
         refer to its number with {{fig:label}} (resolved in write())."""
+        shown = 0
         for gname, gcap in gui:
             gp = self.gui_dir / gname
             if gp.is_file():
                 self._embed(gp, gcap, label)
                 label = None
-        if name is not None:
+                shown += 1
+        if name is not None and not (fallback and shown):
             self._embed(need(self.out_dir / name), caption, label)
 
     # -- tables -------------------------------------------------------------
@@ -353,7 +357,7 @@ Sugeno so vstupom `x` a výstupom `y` a pre vstup sme nastavili <<N>> gaussovsk�
 """
 
 Z2_U1_RULES = """
-Výstupom každého pravidla je konštanta $f(c_k)$:
+Každá funkcia má jedno pravidlo a jeho výstupom je konštanta $f(c_k)$ z tabuľky.
 """
 
 Z2_U1_RESULT = """
@@ -480,14 +484,14 @@ def build_z2():
     d.table(f"Vstupné údaje pre aproximáciu (N = {n1}).", ["k", "c_k", "f(c_k)"],
             [[i + 1, fmt(r["c_k"]), fmt(r["f_ck"])] for i, r in enumerate(data)])
     d.fig("uloha1_mf.png", "Vstupné funkcie príslušnosti `x` (úloha 1)",
-          gui=[("gui_uloha1_mf_x.png", f"Membership Function (MF) Editor: vstup `x` s {n1} gaussovskými funkciami príslušnosti")])
+          gui=[("gui_uloha1_mf_x.png", f"Membership Function (MF) Editor: vstup `x` s {n1} gaussovskými funkciami príslušnosti")],
+          fallback=True)
     d.add(Z2_U1_RULES)
-    for i, r in enumerate(u1["rules"], 1):
-        d.lines.append(f"{i}. {sugeno_rule_text(u1, r)}")
-    d.lines.append("")
-    d.fig(None, None, gui=[("gui_uloha1_rules.png", "Rule Editor: pravidlá modelu s konštantným výstupom"),
-                           ("gui_uloha1_output.png", "Membership Function (MF) Editor: výstup `y` s konštantnými výstupmi pravidiel (singletony)"),
-                           ("gui_uloha1_surface.png", "Control Surface: výstup modelu s konštantnými konzekventmi")])
+    if not d.has_gui("gui_uloha1_rules.png"):   # the screenshot shows the rules and their constants
+        for i, r in enumerate(u1["rules"], 1):
+            d.lines.append(f"{i}. {sugeno_rule_text(u1, r)}")
+        d.lines.append("")
+    d.fig(None, None, gui=[("gui_uloha1_rules.png", "Rule Editor: pravidlá modelu s konštantným výstupom (vpravo konštanty výstupu)")])
     d.fig("uloha1_fit.png", "Aproximácia funkcie $y = (x+2)^2$ modelom s konštantným výstupom (úloha 1)")
     d.add(fill(Z2_U1_RESULT, rmse=fmtf(r1["rmse"], 4), maxerr=fmtf(r1["maxErr"], 4)))
 
@@ -498,12 +502,12 @@ def build_z2():
     for k, (c, mf) in enumerate(zip(data, u2["outputs"][0]["mfs"]), 1):
         rows.append([k, fmt(c["c_k"]), fmt(mf["params"][0]), fmt(mf["params"][1])])
     d.table("Parametre lineárnych výstupov $y = ax + b$ (dotyčnice v stredoch).", ["k", "c_k", "a", "b"], rows)
-    d.add("Pravidlá:")
-    for i, r in enumerate(u2["rules"], 1):
-        d.lines.append(f"{i}. {sugeno_rule_text(u2, r)}")
-    d.lines.append("")
-    d.fig(None, None, gui=[("gui_uloha2_output.png", "Membership Function (MF) Editor: výstup `y` s lineárnymi výstupnými funkciami"),
-                           ("gui_uloha2_surface.png", "Control Surface: výstup modelu s lineárnymi konzekventmi")])
+    if not d.has_gui("gui_uloha2_output.png"):  # the screenshot shows the same parameters
+        d.add("Pravidlá:")
+        for i, r in enumerate(u2["rules"], 1):
+            d.lines.append(f"{i}. {sugeno_rule_text(u2, r)}")
+        d.lines.append("")
+    d.fig(None, None, gui=[("gui_uloha2_output.png", "Membership Function (MF) Editor: výstup `y` s lineárnymi výstupnými funkciami")])
     d.fig("uloha2_fit.png", "Aproximácia funkcie $y = (x+2)^2$ modelom s lineárnym výstupom (úloha 2)")
     d.add(fill(Z2_U2_RESULT, rmse=fmtf(r2["rmse"], 4), maxerr=fmtf(r2["maxErr"], 4), rmse1=fmtf(r1["rmse"], 4),
                verdict="menšiu chybu" if r2["rmse"] < r1["rmse"] else "väčšiu chybu"))
@@ -531,13 +535,13 @@ def build_z2():
     d.add(fill(Z2_U3_BEST, nf=nfun(best["N"]), shape=best["shape"], cons=cons_acc, defuzz=best["defuzz"],
                rmse=fmtf(best["rmse"], 4), maxerr=fmtf(best["maxErr"], 4), ties=len(ties) - 1))
     d.fig("best_mf.png", "Funkcie príslušnosti najlepšieho modelu",
-          gui=[("gui_best_mf_x.png", "Membership Function (MF) Editor: vstup `x` najlepšieho modelu")])
+          gui=[("gui_best_mf_x.png", "Membership Function (MF) Editor: vstup `x` najlepšieho modelu")],
+          fallback=True)
     d.add("Pravidlá najlepšieho modelu:")
     for i, r in enumerate(best_fis["rules"], 1):
         d.lines.append(f"{i}. {sugeno_rule_text(best_fis, r)}")
     d.lines.append("")
-    d.fig(None, None, gui=[("gui_best_rules.png", "Rule Editor: pravidlá najlepšieho modelu"),
-                           ("gui_best_surface.png", "Control Surface: výstup najlepšieho modelu")])
+    d.fig(None, None, gui=[("gui_best_rules.png", "Rule Editor: pravidlá najlepšieho modelu")])
     d.fig("best_fit.png", "Aproximácia funkcie $y = (x+2)^2$ najlepším modelom")
 
     d.h(2, "Záver")
@@ -581,9 +585,9 @@ mení, kým odchýlka neklesne na nulu (štruktúra typu PI).
 """
 
 Z3_GAINS = """
-Zosilnenia sú pre všetky kontroléry rovnaké, aby sme porovnávali len samotné fuzzy kontroléry.
-`Ku` sme raz doladili z počiatočnej hodnoty 0,08 na hodnotu v tabuľke, aby sa všetky kontroléry
-ustálili do 150 s.
+Pre všetky kontroléry sme použili rovnaké zosilnenia `Ke` = <<Ke>>, `Kde` = <<Kde>> a `Ku` = <<Ku>>,
+aby sme porovnávali len samotné fuzzy kontroléry. `Ku` sme raz doladili z počiatočnej hodnoty 0,08,
+aby sa všetky kontroléry ustálili do 150 s.
 """
 
 Z3_RULES = """
@@ -669,11 +673,10 @@ def build_z3():
     d.h(2, "Riadený proces a regulačná slučka")
     d.add(Z3_PLANT)
     d.fig("model.png", "Bloková schéma regulačnej slučky v Simulinku",
-          gui=[("gui_model.png", "Simulink: model regulačnej slučky s fuzzy kontrolérom")])
+          gui=[("gui_model.png", "Simulink: model regulačnej slučky s fuzzy kontrolérom")],
+          fallback=True)
     d.add(Z3_LOOP)
-    d.table("Zosilnenia použité pre všetky kontroléry.", ["Ke", "Kde", "Ku"],
-            [[fmt(gains["Ke"]), fmt(gains["Kde"]), fmt(gains["Ku"])]])
-    d.add(Z3_GAINS)
+    d.add(fill(Z3_GAINS, Ke=fmt(gains["Ke"]), Kde=fmt(gains["Kde"]), Ku=fmt(gains["Ku"])))
 
     d.h(2, "Návrh fuzzy kontrolérov")
     d.add(Z3_RULES)
@@ -682,27 +685,46 @@ def build_z3():
             [[f"`{r['id']}`", r["eMFs"], r["deMFs"], r["duMFs"], f"`{r['shape']}`", r["rules"]] for r in res],
             align=["l", "r", "r", "r", "l", "r"])
 
+    # The B controllers use the same 5 functions for e, de and du, so one GUI
+    # screenshot (B_tri) covers all three variables; the 5 gaussmf of B_gauss
+    # are the du functions already shown for A_gauss.
+    assert all(by[c]["eMFs"] == by[c]["deMFs"] == by[c]["duMFs"] for c in ("B_tri", "B_gauss"))
+    assert by["A_gauss"]["duMFs"] == by["B_gauss"]["duMFs"] and by["A_gauss"]["shape"] == by["B_gauss"]["shape"]
     gui_b = {
         "fis": ("gui_fis.png", "Fuzzy Logic Designer: kontrolér `B_tri` (vstupy `e`, `de`, výstup `du`)"),
-        "e": ("gui_mf_e.png", "Membership Function (MF) Editor: vstup `e` kontroléra `B_tri`"),
-        "de": ("gui_mf_de.png", "Membership Function (MF) Editor: vstup `de` kontroléra `B_tri`"),
-        "du": ("gui_mf_du.png", "Membership Function (MF) Editor: výstup `du` kontroléra `B_tri`"),
+        "e": ("gui_mf_e.png", "Membership Function (MF) Editor: vstup `e` kontroléra `B_tri` "
+                              "(`de` a `du` majú rovnaké funkcie)"),
         "rules": ("gui_rules.png", "Rule Editor: pravidlá kontroléra `B_tri`"),
     }
+    seen_rules = {}                             # rule table content -> (controller id, table number)
     for r in res:
         cid = r["id"]
         d.h(3, f"Kontrolér `{cid}`")
         d.add(fill(Z3_CTRL, id=cid, e=r["eMFs"], de=r["deMFs"], du=r["duMFs"], shape=r["shape"],
                    rules=r["rules"], os=fmtf(r["overshootPct"]), ts=fmtf(r["settlingTime"])))
-        is_b = cid == "B_tri"
-        d.fig(f"{cid}_mf.png", f"Funkcie príslušnosti kontroléra `{cid}` (`e`, `de`, `du`)",
-              gui=[gui_b["fis"], gui_b["e"], gui_b["de"], gui_b["du"]] if is_b else [])
-        if is_b:
+        same = []                               # what this controller shares with an earlier one
+        if cid == "B_gauss":
+            same.append("funkcie príslušnosti sú rovnaké ako pri výstupe `du` kontroléra `A_gauss` "
+                        "(obr. {{fig:mf_A_gauss}})")
+        elif cid == "B_tri":
+            d.fig(f"{cid}_mf.png", f"Funkcie príslušnosti kontroléra `{cid}` (`e`, `de`, `du`)",
+                  gui=[gui_b["fis"], gui_b["e"]], fallback=True)
             d.fig(None, None, gui=[gui_b["rules"]])
-        d.csv_table(f"Báza pravidiel kontroléra `{cid}` (riadky: `e`, stĺpce: `de`, bunky: `du`).",
-                    f"{cid}_rules.csv", first_header="e / de")
+        else:
+            d.fig(f"{cid}_mf.png", f"Funkcie príslušnosti kontroléra `{cid}` (`e`, `de`, `du`)",
+                  label=f"mf_{cid}")
+        rules_key = tuple(map(tuple, read_csv_raw(d.out_dir / f"{cid}_rules.csv")))
+        if rules_key in seen_rules:
+            other, tabno = seen_rules[rules_key]
+            same.append(f"pravidlá sú rovnaké ako pri kontroléri `{other}` (tab. {tabno})")
+        else:
+            d.csv_table(f"Báza pravidiel kontroléra `{cid}` (riadky: `e`, stĺpce: `de`, bunky: `du`).",
+                        f"{cid}_rules.csv", first_header="e / de")
+            seen_rules[rules_key] = (cid, d.ntab)
+        if same:
+            text = " a ".join(same) + "."
+            d.add(text[0].upper() + text[1:])
         d.fig(f"{cid}_surface.png", f"Riadiaca plocha kontroléra `{cid}` (výstup `du` v závislosti od `e` a `de`)")
-        d.fig(f"{cid}_response.png", f"Prechodová charakteristika regulácie s kontrolérom `{cid}`")
 
     d.h(2, "Porovnanie kontrolérov")
     d.table("Kvalita regulácie (jednotkový skok, pásmo ±2 %).",
@@ -712,7 +734,6 @@ def build_z3():
     d.add("Preregulovanie je $\\max(0,\\ \\max y - 1)\\cdot 100$ % a doba regulácie je posledný "
           "okamih, keď je $|y-1| > 0{,}02$.")
     d.fig("compare_response.png", "Priebehy výstupu všetkých štyroch kontrolérov a žiadaná hodnota")
-    d.fig("compare_u.png", "Akčné zásahy všetkých štyroch kontrolérov")
     d.add(fill(Z3_COMPARE, sse=fmt(SSE_LIMIT), tmin=fmtf(tmin), tmax=fmtf(tmax), fastest=fastest["id"],
                tfast=fmtf(fastest["settlingTime"]), osfast=fmtf(fastest["overshootPct"]),
                fastNoOs=fast_no["id"], tno=fmtf(fast_no["settlingTime"]), noos=fmt(NO_OVERSHOOT_PCT),
@@ -928,9 +949,7 @@ def build_z1():
     d.h(3, "a) Funkcie príslušnosti a ich počet")
     d.add(Z1_FAM_A)
     fam_table("Varianty a): zmena funkcií príslušnosti (prvý riadok je základný model).", "mf")
-    for vid, name in [("mf_gauss3", "gaussovské funkcie, 3 na premennú"), ("mf_trap3", "lichobežníkové funkcie, 3 na premennú"),
-                      ("mf_tri5", "trojuholníkové funkcie, 5 na premennú")]:
-        d.fig(f"{vid}_surface.png", f"Plocha výstupu variantu `{vid}` ({name})")
+    d.fig("mf_gauss3_surface.png", "Plocha výstupu variantu `mf_gauss3` (gaussovské funkcie, 3 na premennú)")
 
     # ---- (b)
     d.h(3, "b) Rozsahy premenných")
@@ -955,7 +974,6 @@ def build_z1():
                redrules="\n".join(f"{i}. {mamdani_rule_text(red, r)}" for i, r in enumerate(red["rules"], 1)),
                minrules="\n".join(f"{i}. {mamdani_rule_text(mini, r)}" for i, r in enumerate(mini["rules"], 1))))
     fam_table("Varianty c): zmena počtu pravidiel (prvý riadok je základný model).", "rules")
-    d.fig("rules_reduced_surface.png", "Plocha výstupu variantu `rules_reduced`")
     d.fig("rules_minimal_surface.png", "Plocha výstupu variantu `rules_minimal`")
 
     # ---- (d)
@@ -983,15 +1001,9 @@ def build_z1():
     d.add(fill(Z1_FAM_D, steps=join_and(steps) + ".", zero=zero))
     fam_table("Varianty d): zmena defuzzifikácie (prvý riadok je základný model).", "defuzz")
     d.fig("compare_defuzz.png", "Čas prania pozdĺž uhlopriečky pre päť defuzzifikačných metód")
-    for m in ("bisector", "mom", "som", "lom"):
-        d.fig(f"defuzz_{m}_surface.png", f"Plocha výstupu variantu `defuzz_{m}`")
 
     # ---- summary
     d.h(2, "Súhrn výsledkov")
-    d.table("Všetky varianty a ich chyba voči referencii.",
-            ["Variant", "Skupina", "RMSE [min]", "Max. chyba [min]", "Monotónny"],
-            [[f"`{r['id']}`", r["family"], fmtf(r["rmse"]), fmtf(r["maxErr"]), "áno" if r["monotone"] else "nie"]
-             for r in res], align=["l", "l", "r", "r", "c"])
     d.fig("compare_rmse.png", "RMSE všetkých variantov voči referencii")
     where = []
     for r in nonmono:
@@ -1032,11 +1044,11 @@ def build_z1():
     d.fig(None, None, label="gui_fis",
           gui=G("gui_fis.png", "Fuzzy Logic Designer: vybraný model (vstupy `M`, `ZB`, výstup `CP`)"))
     d.fig(f"{best_id}_mf_M.png", "Funkcie príslušnosti vstupu `M` vybraného modelu",
-          gui=G("gui_mf_M.png", "Membership Function (MF) Editor: vstup `M`"))
+          gui=G("gui_mf_M.png", "Membership Function (MF) Editor: vstup `M`"), fallback=True)
     d.fig(f"{best_id}_mf_ZB.png", "Funkcie príslušnosti vstupu `ZB` vybraného modelu",
-          gui=G("gui_mf_ZB.png", "Membership Function (MF) Editor: vstup `ZB`"))
+          gui=G("gui_mf_ZB.png", "Membership Function (MF) Editor: vstup `ZB`"), fallback=True)
     d.fig(f"{best_id}_mf_CP.png", "Funkcie príslušnosti výstupu `CP` vybraného modelu",
-          gui=G("gui_mf_CP.png", "Membership Function (MF) Editor: výstup `CP`"))
+          gui=G("gui_mf_CP.png", "Membership Function (MF) Editor: výstup `CP`"), fallback=True)
     d.fig(None, None, gui=G("gui_rules.png", "Rule Editor: pravidlá vybraného modelu"))
     d.csv_table("Báza pravidiel vybraného modelu (riadky: `M`, stĺpce: `ZB`, bunky: `CP`).",
                 f"{best_id}_rules.csv", first_header="M / ZB")
@@ -1045,7 +1057,7 @@ def build_z1():
         f"Rule Inference: vybraný model pri $M = {mfmt(ri_m)}$ kg, $ZB = {mfmt(ri_z)}$ % "
         f"(výstup $CP = {mfmt(float(pt['cpFis']))}$ min, referencia {fmt(pt['cpRef'])} min)"))
     d.fig(f"{best_id}_surface.png", "Plocha výstupu vybraného modelu", label="surface",
-          gui=G("gui_surface.png", "Control Surface: vybraný model"))
+          gui=G("gui_surface.png", "Control Surface: vybraný model"), fallback=True)
 
     d.h(2, "Záver")
     d.add(fill(Z1_CONCLUSION, count=len(res), best=best_id, rmse=fmtf(best["rmse"]), maxerr=fmtf(best["maxErr"]),
