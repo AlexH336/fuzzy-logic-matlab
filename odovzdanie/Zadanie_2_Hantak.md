@@ -49,9 +49,13 @@ riešení). Defuzzifikácia je `wtaver`.
 | 4 | −1 | 1 |
 | 5 | 0 | 4 |
 
-![Obr. 1: Vstupné funkcie príslušnosti `x` (úloha 1)](img/z2/uloha1_mf.png)
+![Obr. 1: Membership Function Editor: vstup `x` s piatimi gaussovskými funkciami príslušnosti](img/z2/gui_uloha1_mf_x.png)
 
-*Obr. 1: Vstupné funkcie príslušnosti `x` (úloha 1)*
+*Obr. 1: Membership Function Editor: vstup `x` s piatimi gaussovskými funkciami príslušnosti*
+
+![Obr. 2: Vstupné funkcie príslušnosti `x` (úloha 1)](img/z2/uloha1_mf.png)
+
+*Obr. 2: Vstupné funkcie príslušnosti `x` (úloha 1)*
 
 Výstup každého pravidla je konštanta, teda hodnota funkcie v strede príslušnej funkcie
 príslušnosti, $f(c_k)$. Pravidlá majú tvar:
@@ -62,9 +66,21 @@ príslušnosti, $f(c_k)$. Pravidlá majú tvar:
 4. Ak x je `mf4`, potom y = 1.
 5. Ak x je `mf5`, potom y = 4.
 
-![Obr. 2: Aproximácia funkcie $y = (x+2)^2$ modelom s konštantným výstupom (úloha 1)](img/z2/uloha1_fit.png)
+![Obr. 3: Rule Editor: pravidlá modelu s konštantným výstupom](img/z2/gui_uloha1_rules.png)
 
-*Obr. 2: Aproximácia funkcie $y = (x+2)^2$ modelom s konštantným výstupom (úloha 1)*
+*Obr. 3: Rule Editor: pravidlá modelu s konštantným výstupom*
+
+![Obr. 4: Výstupná premenná `y` s konštantnými funkciami príslušnosti](img/z2/gui_uloha1_output.png)
+
+*Obr. 4: Výstupná premenná `y` s konštantnými funkciami príslušnosti*
+
+![Obr. 5: Surface Viewer: výstup modelu s konštantnými konzekventmi](img/z2/gui_uloha1_surface.png)
+
+*Obr. 5: Surface Viewer: výstup modelu s konštantnými konzekventmi*
+
+![Obr. 6: Aproximácia funkcie $y = (x+2)^2$ modelom s konštantným výstupom (úloha 1)](img/z2/uloha1_fit.png)
+
+*Obr. 6: Aproximácia funkcie $y = (x+2)^2$ modelom s konštantným výstupom (úloha 1)*
 
 Výsledný model aproximuje parabolu s chybou RMSE = 0,21 a maximálnou chybou 0,3684.
 Konštantné výstupy dávajú hladkú krivku, ktorá sa však od presnej paraboly viditeľne odchyľuje.
@@ -97,9 +113,17 @@ Pravidlá:
 4. Ak x je `mf4`, potom y = 2·x + 3.
 5. Ak x je `mf5`, potom y = 4·x + 4.
 
-![Obr. 3: Aproximácia funkcie $y = (x+2)^2$ modelom s lineárnym výstupom (úloha 2)](img/z2/uloha2_fit.png)
+![Obr. 7: Výstupná premenná `y` s lineárnymi funkciami príslušnosti](img/z2/gui_uloha2_output.png)
 
-*Obr. 3: Aproximácia funkcie $y = (x+2)^2$ modelom s lineárnym výstupom (úloha 2)*
+*Obr. 7: Výstupná premenná `y` s lineárnymi funkciami príslušnosti*
+
+![Obr. 8: Surface Viewer: výstup modelu s lineárnymi konzekventmi](img/z2/gui_uloha2_surface.png)
+
+*Obr. 8: Surface Viewer: výstup modelu s lineárnymi konzekventmi*
+
+![Obr. 9: Aproximácia funkcie $y = (x+2)^2$ modelom s lineárnym výstupom (úloha 2)](img/z2/uloha2_fit.png)
+
+*Obr. 9: Aproximácia funkcie $y = (x+2)^2$ modelom s lineárnym výstupom (úloha 2)*
 
 Model s lineárnymi výstupmi dosiahol RMSE = 0,1852 a maximálnu chybu 0,2578, čo je
 oproti konštantným výstupom z úlohy 1 (RMSE = 0,21) menšia chyba. Lineárne výstupy
@@ -144,9 +168,9 @@ lineárnym), podľa metódy (`wtaver` pred `wtsum`) a podľa tvaru (`trimf` pred
 | 3 | `gaussmf` | konštantný | `wtaver` | 0,7616 | 1,105 |
 | 3 | `gaussmf` | konštantný | `wtsum` | 0,8389 | 1,164 |
 
-![Obr. 4: RMSE modelov podľa počtu funkcií príslušnosti (defuzzifikácia `wtaver`)](img/z2/compare_rmse.png)
+![Obr. 10: RMSE modelov podľa počtu funkcií príslušnosti (defuzzifikácia `wtaver`)](img/z2/compare_rmse.png)
 
-*Obr. 4: RMSE modelov podľa počtu funkcií príslušnosti (defuzzifikácia `wtaver`)*
+*Obr. 10: RMSE modelov podľa počtu funkcií príslušnosti (defuzzifikácia `wtaver`)*
 
 Chyba prudko klesá so zvyšujúcim sa počtom funkcií príslušnosti: najlepšie RMSE zo všetkých modelov je pri $N = 3$ rovné 0,7124, pri $N = 5$ je 0,1698 a pri $N = 7$ je 0,08094.
 
@@ -162,9 +186,9 @@ teda chyba má rovnakú veľkosť, len opačné znamienko. RMSE aj maximálna ch
 rovnaké. Keďže ide o rovnako presné modely, v zhode s pravidlom o jednoduchšom modeli
 uprednostňujeme konštantné výstupy: majú menej parametrov.
 
-![Obr. 5: Porovnanie defuzzifikácie `wtaver` a `wtsum` pre `gaussmf`](img/z2/compare_defuzz.png)
+![Obr. 11: Porovnanie defuzzifikácie `wtaver` a `wtsum` pre `gaussmf`](img/z2/compare_defuzz.png)
 
-*Obr. 5: Porovnanie defuzzifikácie `wtaver` a `wtsum` pre `gaussmf`*
+*Obr. 11: Porovnanie defuzzifikácie `wtaver` a `wtsum` pre `gaussmf`*
 
 **Defuzzifikačné metódy.** Zadanie spomína metódy `centroid`, `mom` a `bisector`. Tie patria
 k fuzzy modelom typu Mamdani, v ktorých je výstup fuzzy množina. Systém typu Sugeno má
@@ -184,9 +208,13 @@ konštantnými výstupmi a defuzzifikáciou `wtaver`: RMSE = 0,08094, maximálna
 Rovnako dobré sú ešte 3 ďalšie modely (rovnaké RMSE aj maximálna chyba, tabuľka vyššie),
 vybrali sme prvý z nich podľa pravidla uvedeného v úvode úlohy 3.
 
-![Obr. 6: Funkcie príslušnosti najlepšieho modelu](img/z2/best_mf.png)
+![Obr. 12: Membership Function Editor: vstup `x` najlepšieho modelu](img/z2/gui_best_mf_x.png)
 
-*Obr. 6: Funkcie príslušnosti najlepšieho modelu*
+*Obr. 12: Membership Function Editor: vstup `x` najlepšieho modelu*
+
+![Obr. 13: Funkcie príslušnosti najlepšieho modelu](img/z2/best_mf.png)
+
+*Obr. 13: Funkcie príslušnosti najlepšieho modelu*
 
 Pravidlá najlepšieho modelu:
 
@@ -198,9 +226,17 @@ Pravidlá najlepšieho modelu:
 6. Ak x je `mf6`, potom y = 1,778.
 7. Ak x je `mf7`, potom y = 4.
 
-![Obr. 7: Aproximácia funkcie $y = (x+2)^2$ najlepším modelom](img/z2/best_fit.png)
+![Obr. 14: Rule Editor: pravidlá najlepšieho modelu](img/z2/gui_best_rules.png)
 
-*Obr. 7: Aproximácia funkcie $y = (x+2)^2$ najlepším modelom*
+*Obr. 14: Rule Editor: pravidlá najlepšieho modelu*
+
+![Obr. 15: Surface Viewer: výstup najlepšieho modelu](img/z2/gui_best_surface.png)
+
+*Obr. 15: Surface Viewer: výstup najlepšieho modelu*
+
+![Obr. 16: Aproximácia funkcie $y = (x+2)^2$ najlepším modelom](img/z2/best_fit.png)
+
+*Obr. 16: Aproximácia funkcie $y = (x+2)^2$ najlepším modelom*
 
 ## Záver
 
@@ -238,10 +274,19 @@ Súčasťou odovzdania sú tieto súbory (cesty sú relatívne ku koreňu projek
 
 **Obrázky**
 
+- `odovzdanie/img/z2/gui_uloha1_mf_x.png` – obrázok použitý v správe
 - `odovzdanie/img/z2/uloha1_mf.png` – obrázok použitý v správe
+- `odovzdanie/img/z2/gui_uloha1_rules.png` – obrázok použitý v správe
+- `odovzdanie/img/z2/gui_uloha1_output.png` – obrázok použitý v správe
+- `odovzdanie/img/z2/gui_uloha1_surface.png` – obrázok použitý v správe
 - `odovzdanie/img/z2/uloha1_fit.png` – obrázok použitý v správe
+- `odovzdanie/img/z2/gui_uloha2_output.png` – obrázok použitý v správe
+- `odovzdanie/img/z2/gui_uloha2_surface.png` – obrázok použitý v správe
 - `odovzdanie/img/z2/uloha2_fit.png` – obrázok použitý v správe
 - `odovzdanie/img/z2/compare_rmse.png` – obrázok použitý v správe
 - `odovzdanie/img/z2/compare_defuzz.png` – obrázok použitý v správe
+- `odovzdanie/img/z2/gui_best_mf_x.png` – obrázok použitý v správe
 - `odovzdanie/img/z2/best_mf.png` – obrázok použitý v správe
+- `odovzdanie/img/z2/gui_best_rules.png` – obrázok použitý v správe
+- `odovzdanie/img/z2/gui_best_surface.png` – obrázok použitý v správe
 - `odovzdanie/img/z2/best_fit.png` – obrázok použitý v správe

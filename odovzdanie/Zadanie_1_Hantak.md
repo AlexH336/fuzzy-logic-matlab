@@ -276,17 +276,37 @@ Má najnižšie RMSE (12,91 min) a maximálnu chybu 25 min medzi všetkými mono
 variantmi, pričom základný model má RMSE 15,59 min. Dôvodom je zrejme jemnejšie delenie vstupov a výstupu na päť
 funkcií príslušnosti, vďaka ktorému sa výstup viac priblíži lineárnej referencii.
 
-![Obr. 18: Funkcie príslušnosti vstupu `M` vybraného modelu](img/z1/mf_tri5_mf_M.png)
+![Obr. 18: Fuzzy Logic Designer: vybraný model (vstupy `M`, `ZB`, výstup `CP`)](img/z1/gui_fis.png)
 
-*Obr. 18: Funkcie príslušnosti vstupu `M` vybraného modelu*
+*Obr. 18: Fuzzy Logic Designer: vybraný model (vstupy `M`, `ZB`, výstup `CP`)*
 
-![Obr. 19: Funkcie príslušnosti vstupu `ZB` vybraného modelu](img/z1/mf_tri5_mf_ZB.png)
+![Obr. 19: Membership Function Editor: vstup `M`](img/z1/gui_mf_M.png)
 
-*Obr. 19: Funkcie príslušnosti vstupu `ZB` vybraného modelu*
+*Obr. 19: Membership Function Editor: vstup `M`*
 
-![Obr. 20: Funkcie príslušnosti výstupu `CP` vybraného modelu](img/z1/mf_tri5_mf_CP.png)
+![Obr. 20: Funkcie príslušnosti vstupu `M` vybraného modelu](img/z1/mf_tri5_mf_M.png)
 
-*Obr. 20: Funkcie príslušnosti výstupu `CP` vybraného modelu*
+*Obr. 20: Funkcie príslušnosti vstupu `M` vybraného modelu*
+
+![Obr. 21: Membership Function Editor: vstup `ZB`](img/z1/gui_mf_ZB.png)
+
+*Obr. 21: Membership Function Editor: vstup `ZB`*
+
+![Obr. 22: Funkcie príslušnosti vstupu `ZB` vybraného modelu](img/z1/mf_tri5_mf_ZB.png)
+
+*Obr. 22: Funkcie príslušnosti vstupu `ZB` vybraného modelu*
+
+![Obr. 23: Membership Function Editor: výstup `CP`](img/z1/gui_mf_CP.png)
+
+*Obr. 23: Membership Function Editor: výstup `CP`*
+
+![Obr. 24: Funkcie príslušnosti výstupu `CP` vybraného modelu](img/z1/mf_tri5_mf_CP.png)
+
+*Obr. 24: Funkcie príslušnosti výstupu `CP` vybraného modelu*
+
+![Obr. 25: Rule Editor: pravidlá vybraného modelu](img/z1/gui_rules.png)
+
+*Obr. 25: Rule Editor: pravidlá vybraného modelu*
 
 *Tab. 9: Báza pravidiel vybraného modelu (riadky: `M`, stĺpce: `ZB`, bunky: `CP`).*
 
@@ -298,9 +318,17 @@ funkcií príslušnosti, vďaka ktorému sa výstup viac priblíži lineárnej r
 | **`velka`** | `kratky` | `stredny` | `stredny` | `dlhy` | `velmi_dlhy` |
 | **`velmi_velka`** | `stredny` | `stredny` | `dlhy` | `dlhy` | `velmi_dlhy` |
 
-![Obr. 21: Prechodová plocha vybraného modelu](img/z1/mf_tri5_surface.png)
+![Obr. 26: Rule Viewer: vybraný model pre jeden pár vstupov](img/z1/gui_ruleview.png)
 
-*Obr. 21: Prechodová plocha vybraného modelu*
+*Obr. 26: Rule Viewer: vybraný model pre jeden pár vstupov*
+
+![Obr. 27: Surface Viewer: vybraný model](img/z1/gui_surface.png)
+
+*Obr. 27: Surface Viewer: vybraný model*
+
+![Obr. 28: Prechodová plocha vybraného modelu](img/z1/mf_tri5_surface.png)
+
+*Obr. 28: Prechodová plocha vybraného modelu*
 
 ## Záver
 
@@ -379,7 +407,14 @@ Súčasťou odovzdania sú tieto súbory (cesty sú relatívne ku koreňu projek
 - `odovzdanie/img/z1/defuzz_som_surface.png` – obrázok použitý v správe
 - `odovzdanie/img/z1/defuzz_lom_surface.png` – obrázok použitý v správe
 - `odovzdanie/img/z1/compare_rmse.png` – obrázok použitý v správe
+- `odovzdanie/img/z1/gui_fis.png` – obrázok použitý v správe
+- `odovzdanie/img/z1/gui_mf_M.png` – obrázok použitý v správe
 - `odovzdanie/img/z1/mf_tri5_mf_M.png` – obrázok použitý v správe
+- `odovzdanie/img/z1/gui_mf_ZB.png` – obrázok použitý v správe
 - `odovzdanie/img/z1/mf_tri5_mf_ZB.png` – obrázok použitý v správe
+- `odovzdanie/img/z1/gui_mf_CP.png` – obrázok použitý v správe
 - `odovzdanie/img/z1/mf_tri5_mf_CP.png` – obrázok použitý v správe
+- `odovzdanie/img/z1/gui_rules.png` – obrázok použitý v správe
+- `odovzdanie/img/z1/gui_ruleview.png` – obrázok použitý v správe
+- `odovzdanie/img/z1/gui_surface.png` – obrázok použitý v správe
 - `odovzdanie/img/z1/mf_tri5_surface.png` – obrázok použitý v správe
