@@ -121,7 +121,7 @@ funkciami (25 pravidiel; k trom základným pribudnú krajné `velmi_*`).
 
 *Obr. 8: Plocha výstupu (vstupno-výstupná závislosť) variantu `mf_tri5` (trojuholníkové funkcie, 5 na premennú)*
 
-Variant `mf_gauss3` má síce takmer rovnaké RMSE ako základný model, ale nie je monotónny; vysvetlenie je nižšie.
+Variant `mf_gauss3` má síce takmer rovnaké RMSE ako základný model, ale nie je monotónny (podrobnosti sú v súhrne nižšie).
 
 ### b) Rozsahy premenných
 
@@ -244,7 +244,7 @@ variantov (aj nemonotónnych) má `mf_tri5` (12,91 min). Monotónne nie sú dva 
 V týchto modeloch výstup niekde klesá, hoci vstup rastie:
 
 - `mf_gauss3`: pri $ZB = 20$ % klesne $CP$ z 25,89 na 22,54 min, keď hmotnosť vzrastie z 2,75 na 4,5 kg.
-- `range_wide`: pri $ZB = 20$ % klesne $CP$ z 57,2 na 55,8 min, keď hmotnosť vzrastie z 2,75 na 4,5 kg.
+- `range_wide`: pri $ZB = 20$ % klesne $CP$ z 57,20 na 55,80 min, keď hmotnosť vzrastie z 2,75 na 4,5 kg.
 
 Fyzikálne to znamená, že pri týchto modeloch by po pridaní bielizne alebo pri väčšom zašpinení
 práčka prala kratšie, a také správanie je neprijateľné. Preto ich nevyberáme, hoci `mf_gauss3` má chybu porovnateľnú so základným modelom. Medzi monotónnymi variantmi je najlepší `mf_tri5`.

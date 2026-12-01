@@ -934,12 +934,12 @@ def _monotone_issue(grid):
     for z in Zs:
         for a, b in zip(Ms, Ms[1:]):
             if pts[(b, z)] < pts[(a, z)] - 1e-6:
-                return (f"pri $ZB = {mfmt(z)}$ % klesne $CP$ z {fmt(pts[(a, z)])} na {fmt(pts[(b, z)])} min, "
+                return (f"pri $ZB = {mfmt(z)}$ % klesne $CP$ z {fmtf(pts[(a, z)])} na {fmtf(pts[(b, z)])} min, "
                         f"keď hmotnosť vzrastie z {fmt(a)} na {fmt(b)} kg")
     for m in Ms:
         for a, b in zip(Zs, Zs[1:]):
             if pts[(m, b)] < pts[(m, a)] - 1e-6:
-                return (f"pri $M = {mfmt(m)}$ kg klesne $CP$ z {fmt(pts[(m, a)])} na {fmt(pts[(m, b)])} min, "
+                return (f"pri $M = {mfmt(m)}$ kg klesne $CP$ z {fmtf(pts[(m, a)])} na {fmtf(pts[(m, b)])} min, "
                         f"keď zašpinenie vzrastie z {fmt(a)} na {fmt(b)} %")
     return None
 
@@ -1027,7 +1027,7 @@ def build_z1():
         d.fig(f"{vid}_surface.png", f"Plocha výstupu (vstupno-výstupná závislosť) variantu `{vid}` ({name})")
     gauss = by["mf_gauss3"]
     if not gauss["monotone"]:
-        d.add("Variant `mf_gauss3` má síce takmer rovnaké RMSE ako základný model, ale nie je monotónny; vysvetlenie je nižšie.")
+        d.add("Variant `mf_gauss3` má síce takmer rovnaké RMSE ako základný model, ale nie je monotónny (podrobnosti sú v súhrne nižšie).")
 
     # ---- (b)
     d.h(3, "b) Rozsahy premenných")
