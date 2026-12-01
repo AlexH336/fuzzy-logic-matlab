@@ -49,7 +49,7 @@ function test_more_mfs_is_better(t)
 end
 
 function test_linear_beats_constant(t)
-    % gaussmf: with trimf the two consequent types tie exactly (see amendment A1)
+    % gaussmf: with trimf the two consequent types tie exactly
     rc = evalModel(buildSugeno(5, "gaussmf", "constant", "wtaver"));
     rl = evalModel(buildSugeno(5, "gaussmf", "linear", "wtaver"));
     verifyLessThan(t, rl, rc);

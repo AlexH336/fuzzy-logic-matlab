@@ -20,7 +20,8 @@ a zašpinenie $ZB$ a výstupom čas prania $CP$.
 
 V MATLABe sme si vytvorili fuzzy model typu Mamdani. Základná verzia má tri funkcie `trimf`
 na premennú, 9 pravidiel a defuzzifikáciu `centroid` (AND minimum, OR a agregácia maximum). Implikáciu
-sme vo všetkých variantoch zmenili z minima na súčin (`prod`), ktorý plochu výstupu len škáluje.
+sme vo všetkých variantoch zmenili z minima na súčin (`prod`), ktorý výstupnú funkciu pravidla len
+zmenší a jej ťažisko neposunie.
 Pri minime sa posúvalo ťažisko orezaných krajných funkcií výstupu a čas prania pri najmenšom
 zašpinení s rastúcou hmotnosťou najprv stúpol a potom klesol.
 
@@ -46,8 +47,8 @@ $$CP_{ref} = 20 + 100\,(0{,}4\,m + 0{,}6\,z),\qquad m = \frac{M - 1}{7},\quad z 
 Je to náš vlastný odhad, v ktorom čas prania rastie s hmotnosťou aj so zašpinením a zašpinenie
 má väčší vplyv. Modely sme s ňou porovnali na sieti 5 × 5 bodov v menovitých rozsahoch vstupov
 a počítali RMSE a maximálnu chybu. Čas prania nesmie klesnúť, keď pridáme bielizeň alebo keď je
-bielizeň špinavšia, a model, ktorý to spĺňa, nazývame monotónny. Za „optimálny“ berieme monotónny model
-s najnižším RMSE.
+bielizeň špinavšia. Model, ktorý to v týchto 25 bodoch spĺňa, nazývame monotónny, a za „optimálny“
+berieme monotónny model s najnižším RMSE.
 
 ![Obr. 1: Referenčná závislosť $CP_{ref}(M, ZB)$ (náš vlastný odhad)](img/z1/reference_surface.png)
 
@@ -190,6 +191,10 @@ varianty, `mf_gauss3` a `range_wide`. Výstup v nich niekde klesá, hoci vstup r
 Takáto práčka by po pridaní bielizne alebo pri väčšom zašpinení prala kratšie, preto sme tieto
 varianty nevybrali, hoci `mf_gauss3` má chybu porovnateľnú so základným modelom.
 
+Monotónnosť sme kontrolovali len v bodoch siete 5 × 5. Na jemnejšej sieti 57 × 65 bodov
+sa ukázalo, že medzi nimi výstup miestami klesne aj pri variantoch, ktoré v bodoch siete monotónne sú:
+`baseline` (najviac o 5,52 min), `mf_trap3` (najviac o 5,16 min), `mf_tri5` (najviac o 2,75 min) a `defuzz_bisector` (najviac o 9,60 min). Bez poklesu sú len `rules_reduced`, `rules_minimal`, `defuzz_mom`, `defuzz_som` a `defuzz_lom`.
+
 Varianty sme porovnali aj v piatich pomenovaných bodoch vnútri menovitých rozsahov:
 
 *Tab. 7: Testovacie body: čas prania $CP$ [min] podľa referencie a jednotlivých variantov.*
@@ -212,11 +217,11 @@ Varianty sme porovnali aj v piatich pomenovaných bodoch vnútri menovitých roz
 ## Vybraný model
 
 Ako „optimálny“ sme vybrali `mf_tri5` (5 funkcií `trimf` na premennú, 25
-pravidiel, `centroid`). Spomedzi monotónnych variantov má najnižšie RMSE (12,91 min) aj
+pravidiel, `centroid`). Zo všetkých variantov má najnižšie RMSE (12,91 min) aj
 maximálnu chybu (25,00 min), základný model mal RMSE 15,59 min. Pomohlo jemnejšie
-delenie na 5 funkcií, s ktorým sa výstup viac priblíži lineárnej referencii.
+delenie na 5 funkcií, s ktorým sa výstup viac priblíži lineárnej referencii. V bodoch siete je monotónny, medzi nimi však výstup miestami klesne, najviac o 2,75 min. To je najmenej zo všetkých variantov, pri ktorých sa pokles objavil. Ak by sme žiadali monotónnosť aj medzi bodmi siete, najlepší by bol `rules_reduced` s RMSE 15,64 min.
 
-Výber sme overili aj graficky v zobrazení Rule Inference (obr. 16), kde vidno, ktoré pravidlá sa pri zadaných vstupoch aktivujú a ako z nich vznikne výstup. Plocha výstupu (obr. 17) ukazuje, že čas prania rastie s hmotnosťou aj so zašpinením.
+Model sme si pozreli aj v zobrazení Rule Inference (obr. 16) pre vstupy $M = 4{,}5$ kg a $ZB = 60$ %, kde dáva $CP = 60$ min. Na snímke je prvých 11 z 25 pravidiel. Plocha výstupu (obr. 17) ukazuje, že čas prania celkovo rastie s hmotnosťou aj so zašpinením.
 
 ![Obr. 11: Fuzzy Logic Designer: vybraný model (vstupy `M`, `ZB`, výstup `CP`)](img/z1/gui_fis.png)
 
@@ -248,9 +253,9 @@ Výber sme overili aj graficky v zobrazení Rule Inference (obr. 16), kde vidno,
 | `velka` | `kratky` | `stredny` | `stredny` | `dlhy` | `velmi_dlhy` |
 | `velmi_velka` | `stredny` | `stredny` | `dlhy` | `dlhy` | `velmi_dlhy` |
 
-![Obr. 16: Rule Inference: vybraný model pri $M = 4{,}5$ kg, $ZB = 60$ % (výstup $CP = 60$ min, referencia 70 min)](img/z1/gui_ruleview.png)
+![Obr. 16: Rule Inference: vybraný model pri $M = 4{,}5$ kg, $ZB = 60$ % (výstup $CP = 60$ min, referencia 70 min; prvých 11 z 25 pravidiel)](img/z1/gui_ruleview.png)
 
-*Obr. 16: Rule Inference: vybraný model pri $M = 4{,}5$ kg, $ZB = 60$ % (výstup $CP = 60$ min, referencia 70 min)*
+*Obr. 16: Rule Inference: vybraný model pri $M = 4{,}5$ kg, $ZB = 60$ % (výstup $CP = 60$ min, referencia 70 min; prvých 11 z 25 pravidiel)*
 
 ![Obr. 17: Control Surface: vybraný model](img/z1/gui_surface.png)
 
@@ -260,10 +265,11 @@ Výber sme overili aj graficky v zobrazení Rule Inference (obr. 16), kde vidno,
 
 Vytvorili sme fuzzy model práčky a otestovali ho v 11 variantoch. Vybrali sme `mf_tri5` s RMSE
 12,91 min a maximálnou chybou 25,00 min voči našej referencii, ktorá je len odhad.
-Chyba je stále dosť veľká, lebo `centroid` nedosiahne krajné hodnoty výstupu a 5 funkcií
-lineárnu referenciu len približuje, takže ide o najlepší z testovaných variantov. Nemonotónne
-varianty `mf_gauss3` a `range_wide` sme vylúčili a metódy `mom`, `som` a `lom` dávajú stupňovitý výstup
-nevhodný na plynulé riadenie.
+Chyba je stále dosť veľká: v bodoch siete dáva model len 5 rôznych hodnôt (9,6; 30; 60; 90; 110,4 min),
+kým referencia rastie plynulo. Najväčšia je v bode $M = 4{,}5$ kg, $ZB = 40$ %, kde referencia
+dáva 55 min a model 30 min, takže ide len o najlepší z testovaných variantov. Monotónny je len v bodoch siete, medzi nimi výstup miestami klesne najviac o 2,75 min. Varianty
+`mf_gauss3` a `range_wide` neboli monotónne ani v bodoch siete a metódy `mom`, `som` a `lom` dávajú stupňovitý
+výstup nevhodný na plynulé riadenie.
 Zredukovaná báza pravidiel má takmer rovnaké RMSE ako úplná a minimálna ho zhoršila na 18,75 min.
 
 <div style="page-break-after: always;"></div>

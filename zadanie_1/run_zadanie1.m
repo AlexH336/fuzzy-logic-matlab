@@ -58,6 +58,22 @@ for k = 1:n
 end
 warning(ws);
 
+%% Monotonicity on a finer grid
+% The 5 x 5 evaluation grid cannot see dips between its nodes. Here the largest
+% fall of CP from an earlier to a later point is measured along M and along ZB.
+nFineM = 57; nFineZB = 65;                 % steps of 0.125 kg and 1.25 %
+[Mf, Zf] = meshgrid(linspace(1, 8, nFineM), linspace(20, 100, nFineZB));
+dropM = zeros(n, 1); dropZB = zeros(n, 1);
+ws = warning('off', 'fuzzy:general:warnEvalfis_NoRuleFired');
+for k = 1:n
+    C = reshape(evalfis(fises{k}, [Mf(:) Zf(:)]), size(Mf));
+    dropM(k) = round(max(cummax(C, 2) - C, [], 'all'), 6);
+    dropZB(k) = round(max(cummax(C, 1) - C, [], 'all'), 6);
+end
+warning(ws);
+fineM = repmat(nFineM, n, 1); fineZB = repmat(nFineZB, n, 1);
+writetable(table(id, dropM, dropZB, fineM, fineZB), fullfile(outDir, 'finegrid.csv'));
+
 T = table(id, family, nMF, shape, ranges, rules, defuzz, nRules, rmse, maxErr, monotone, noRuleCount);
 writetable(T, fullfile(outDir, 'results.csv'));
 disp(T);

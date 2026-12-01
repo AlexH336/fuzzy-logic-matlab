@@ -6,8 +6,8 @@ unit tests, and a single driver script regenerates every figure and table used i
 
 | # | Topic | What it does | Result |
 |---|---|---|---|
-| 1 | Mamdani fuzzy model of a washing machine | Wash time from laundry weight and soiling; 11 variants that change membership functions, variable ranges, rule base and defuzzification | 5 triangular MFs per variable with 25 rules is the best monotone variant (RMSE 12.9 min against a chosen reference, baseline 15.6 min) |
-| 2 | Sugeno approximation of `y = (x + 2)^2` | 24 models: 3/5/7 membership functions, triangular or Gaussian, constant or linear consequents, `wtaver` or `wtsum` | 7 triangular MFs reach RMSE 0.081; the report proves why constant and tangent consequents tie exactly for triangular MFs |
+| 1 | Mamdani fuzzy model of a washing machine | Wash time from laundry weight and soiling; 11 variants that change membership functions, variable ranges, rule base and defuzzification | 5 triangular MFs per variable with 25 rules has the lowest error of the 11 variants (RMSE 12.9 min against a chosen reference, baseline 15.6 min) |
+| 2 | Sugeno approximation of `y = (x + 2)^2` | 24 models: 3/5/7 membership functions, triangular or Gaussian, constant or linear consequents, `wtaver` or `wtsum` | 7 triangular MFs reach RMSE 0.081; the report explains why constant and tangent consequents tie exactly for triangular MFs |
 | 3 | Fuzzy PI-type control of `P(s) = 2.3 / (37 s + 1)` in Simulink | Four controllers (3×3 or 5×5 input MFs, triangular or Gaussian) in the same closed loop with the same gains | Settling time 62–76 s, overshoot at most 0.97 %, no steady-state error |
 
 ![Step responses of the four fuzzy controllers](odovzdanie/img/z3/compare_response.png)

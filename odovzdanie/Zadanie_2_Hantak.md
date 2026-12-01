@@ -84,7 +84,7 @@ Parametre pravidiel vyšli takto:
 
 Model s lineárnymi výstupmi má RMSE = 0,1852 a maximálnu chybu 0,2578, teda menšiu chybu
 než v úlohe 1 (RMSE = 0,2100). Lineárne výstupy sledujú sklon funkcie okolo každého stredu,
-preto sa krivka viac drží paraboly.
+preto sa krivka viac drží paraboly. Celá však leží pod parabolou a pri vrchole klesne mierne pod nulu (asi −0,12).
 
 ## Úloha 3: Porovnanie modelov a výber najlepšieho
 
@@ -126,11 +126,12 @@ konštantnému výstupu pred lineárnym, `wtaver` pred `wtsum` a `trimf` pred `g
 
 *Obr. 6: RMSE modelov podľa počtu funkcií príslušnosti (defuzzifikácia `wtaver`)*
 
-S väčším počtom funkcií chyba prudko klesá, najlepšie RMSE je 0,7124 pri $N = 3$, 0,1698 pri $N = 5$ a 0,0809 pri $N = 7$.
+S väčším počtom funkcií chyba prudko klesá, najlepšie RMSE s `wtaver` je 0,7241 pri $N = 3$, 0,1821 pri $N = 5$ a 0,0809 pri $N = 7$.
 
-Pri `trimf` majú konštantné aj lineárne výstupy presne rovnakú chybu pre každé $N$. S trojuholníkmi
-je konštantný model medzi susednými stredmi priamka medzi bodmi paraboly a leží nad ňou, model
-s dotyčnicami leží o rovnaký kúsok pod ňou. Chyba je teda rovnako veľká, len s opačným znamienkom,
+Pri `trimf` majú konštantné aj lineárne výstupy presne rovnakú chybu pre každé $N$. Platí to pre
+našu voľbu výstupov, teda hodnoty funkcie a dotyčnice v stredoch. S trojuholníkmi je konštantný model
+medzi susednými stredmi priamka medzi bodmi paraboly a leží nad ňou, model s dotyčnicami leží
+o rovnaký kúsok pod ňou. Chyba je teda rovnako veľká, len s opačným znamienkom,
 a vybrali sme jednoduchší konštantný výstup, ktorý má menej parametrov.
 
 ![Obr. 7: Porovnanie defuzzifikácie `wtaver` a `wtsum` pre `gaussmf`](img/z2/compare_defuzz.png)
@@ -141,7 +142,7 @@ Metódy `centroid`, `mom` a `bisector` zo zadania patria k modelom typu Mamdani,
 fuzzy množina. Pre Sugeno má MATLAB len vážený priemer `wtaver` a vážený súčet `wtsum`, preto
 sme porovnali tieto dve. Pri `trimf` dávajú rovnaký výsledok, lebo váhy susedných trojuholníkov
 majú v každom bode súčet 1. Gaussovské váhy majú v strede funkcie súčet asi 1,13 (vlastná
-funkcia a dvaja susedia) a `wtsum` ho nenormuje, takže výstup je skreslený. Pri konštantných výstupoch je `wtsum` horší pre každé $N$. Pri lineárnych vyšiel pre $N = 3$ a 5 o niečo lepší, lebo väčšie váhy čiastočne vyrovnajú to, že dotyčnice ležia pod parabolou, pre $N = 7$ je horší.
+funkcia a dve susedné) a `wtsum` ho nenormuje, takže výstup je skreslený. Pri konštantných výstupoch je `wtsum` horší pre každé $N$. Pri lineárnych vyšiel pre $N = 3$ a 5 o niečo lepší, lebo väčšie váhy čiastočne vyrovnajú to, že dotyčnice ležia pod parabolou, pre $N = 7$ je horší.
 
 ### Najlepší model
 
@@ -174,8 +175,8 @@ Pravidlá najlepšieho modelu:
 ## Záver
 
 Funkciu $y = (x+2)^2$ sme aproximovali modelmi typu Sugeno s konštantnými aj lineárnymi výstupmi
-a chyba klesala s počtom funkcií príslušnosti vo všetkých kombináciách. Pri `trimf` mali oba typy
-výstupov rovnakú chybu, pri `gaussmf` s `wtaver` boli lineárne presnejšie pre každé $N$ a `wtsum`
+a RMSE klesalo s počtom funkcií príslušnosti vo všetkých kombináciách. Pri `trimf` mali oba typy
+výstupov pri našej voľbe konštánt a dotyčníc rovnakú chybu, pri `gaussmf` s `wtaver` boli lineárne presnejšie pre každé $N$ a `wtsum`
 bol pri gaussovských funkciách s konštantnými výstupmi horší. Z 24 modelov vyšiel najlepší
 model s 7 funkciami `trimf` a konštantnými výstupmi (`wtaver`), ktorý má RMSE = 0,0809
 a maximálnu chybu 0,1111 pri hodnotách funkcie od 0 do 4.

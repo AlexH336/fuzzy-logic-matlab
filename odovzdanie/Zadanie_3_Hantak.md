@@ -33,15 +33,15 @@ Slučku sme zostavili v Simulinku. Odchýlku $e$ násobíme zosilnením `Ke`, je
 dostaneme filtrovanou deriváciou $s/(0{,}5\,s + 1)$ a násobíme zosilnením `Kde`. Obe potom
 obmedzíme na $[-1, 1]$, čo je aj rozsah všetkých premenných kontroléra (`e`, `de`, `du`).
 
-Výstupom kontroléra je prírastok `du`, ktorý vynásobíme zosilnením `Ku` a integrujeme, až tak
-dostaneme akčný zásah $u = \int Ku \cdot du\ dt$. Bez integrátora by symetrická báza pravidiel
+Výstup kontroléra `du` je rýchlosť zmeny akčného zásahu. Vynásobíme ho zosilnením `Ku` a integrujeme,
+čím dostaneme akčný zásah $u(t) = Ku \int_0^t du(\tau)\,d\tau$. Bez integrátora by symetrická báza pravidiel
 pri $e = 0$ a $de = 0$ dala nulový zásah. Proces však na udržanie $y = 1$ potrebuje trvalý zásah
 $u = 1/2{,}3 \approx 0{,}43$, takže by zostala trvalá regulačná odchýlka. S integrátorom sa $u$
 mení, kým odchýlka neklesne na nulu (štruktúra typu PI).
 
 Pre všetky kontroléry sme použili rovnaké zosilnenia `Ke` = 1, `Kde` = 20 a `Ku` = 0,2,
-aby sme porovnávali len samotné fuzzy kontroléry. `Ku` sme raz doladili z počiatočnej hodnoty 0,08,
-aby sa všetky kontroléry ustálili do 150 s.
+aby sme porovnávali len samotné fuzzy kontroléry. S počiatočnou hodnotou `Ku` = 0,08 sa `A_gauss`
+ustálil až za 155,7 s, preto sme `Ku` raz zvýšili.
 
 ## Návrh fuzzy kontrolérov
 
@@ -154,7 +154,7 @@ Funkcie príslušnosti sú rovnaké ako pri výstupe `du` kontroléra `A_gauss` 
 | `A_tri` | 0,00 | 69,83 | < 0,001 |
 | `A_gauss` | 0,97 | 62,25 | < 0,001 |
 | `B_tri` | 0,00 | 75,73 | < 0,001 |
-| `B_gauss` | 0,00 | 72,43 | 0 |
+| `B_gauss` | 0,00 | 72,43 | < 0,001 |
 
 Preregulovanie je $\max(0,\ \max y - 1)\cdot 100$ % a doba regulácie je posledný okamih, keď je $|y-1| > 0{,}02$.
 
